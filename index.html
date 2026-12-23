@@ -8,122 +8,138 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ВБИ — RWB">
 <title>ВБИ — RWB</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232A0B31'/%3E%3Cstop offset='.5' stop-color='%236B1D7B'/%3E%3Cstop offset='1' stop-color='%23CB11AB'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cg transform='translate(8,24) scale(.58)' fill='%23fff'%3E%3Cpath d='M23.514 27.096h-5.318l-3.34-5.88H0v-4.222h16.722c1.925 0 3.485-1.545 3.485-3.451s-1.56-3.452-3.485-3.452H0V5.88h17.36c4.276 0 7.743 3.433 7.743 7.668 0 3.339-2.159 6.171-5.167 7.224zm23.306-5.88h-2.707l-4.227-7.47-4.23 7.47H32.95L24.266 5.88h5.314l4.723 8.335 4.722-8.335h1.72l4.722 8.334 4.722-8.334h5.314zm27.478 0h-17.36v-4.222H73.66c1.925 0 3.486-1.545 3.486-3.451s-1.56-3.451-3.486-3.451H56.938V0h5.183v5.88h12.177c4.276 0 7.743 3.433 7.743 7.668s-3.467 7.668-7.743 7.668'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232A0B31'/%3E%3Cstop offset='.5' stop-color='%236B1D7B'/%3E%3Cstop offset='1' stop-color='%23CB11AB'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Cg transform='translate(22,68) scale(1.64)' fill='%23fff'%3E%3Cpath d='M23.514 27.096h-5.318l-3.34-5.88H0v-4.222h16.722c1.925 0 3.485-1.545 3.485-3.451s-1.56-3.452-3.485-3.452H0V5.88h17.36c4.276 0 7.743 3.433 7.743 7.668 0 3.339-2.159 6.171-5.167 7.224zm23.306-5.88h-2.707l-4.227-7.47-4.23 7.47H32.95L24.266 5.88h5.314l4.723 8.335 4.722-8.335h1.72l4.722 8.334 4.722-8.334h5.314zm27.478 0h-17.36v-4.222H73.66c1.925 0 3.486-1.545 3.486-3.451s-1.56-3.451-3.486-3.451H56.938V0h5.183v5.88h12.177c4.276 0 7.743 3.433 7.743 7.668s-3.467 7.668-7.743 7.668'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232A0B31'/%3E%3Cstop offset='.5' stop-color='%236B1D7B'/%3E%3Cstop offset='1' stop-color='%23CB11AB'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cg transform='translate(8,24) scale(.58)' fill='%23fff'%3E%3Cpath d='M23.514 27.096h-5.318l-3.34-5.88H0v-4.222h16.722c1.925 0 3.485-1.545 3.485-3.451s-1.56-3.452-3.485-3.452H0V5.88h17.36c4.276 0 7.743 3.433 7.743 7.668 0 3.339-2.159 6.171-5.167 7.224zm23.306-5.88h-2.707l-4.227-7.47-4.23 7.47H32.95L24.266 5.88h5.314l4.723 8.335 4.722-8.335h1.72l4.722 8.334 4.722-8.334h5.314zm27.478 0h-17.36v-4.222H73.66c1.925 0 3.486-1.545 3.486-3.451s-1.56-3.451-3.486-3.451H56.938V0h5.183v5.88h12.177c4.276 0 7.743 3.433 7.743 7.668s-3.467 7.668-7.743 7.668'/%3E%3C/g%3E%3C/svg%3E">
 <style>
-:root{--mag:#CB11AB;--plum:#6B1D7B;--plum9:#2A0B31;--ink:#F4EDF7;--mu:#B795C2;--grad:linear-gradient(120deg,#2A0B31,#6B1D7B 46%,#CB11AB)}
+:root{--mag:#CB11AB;--plum:#6B1D7B;--ink:#F4EDF7;--mu:#B795C2;--grad:linear-gradient(120deg,#2A0B31,#6B1D7B 46%,#CB11AB)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;width:100%}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#140A18;color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
-body::before{content:"";position:fixed;inset:-10%;z-index:0;pointer-events:none;background:radial-gradient(900px 520px at 10% -10%,rgba(203,17,171,.20),transparent 62%),radial-gradient(760px 480px at 95% 5%,rgba(124,92,252,.16),transparent 62%)}
-.stage{position:relative;z-index:1;flex:1 1 auto;width:100%;height:100%;display:flex}
+.stage{position:relative;z-index:1;flex:1;width:100%;height:100%;display:flex}
 iframe{border:0;width:100%;height:100%;display:block;background:#FBFBFA}
-.splash{position:fixed;inset:0;z-index:5;background:#140A18;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .3s ease,visibility .3s ease}
+.splash{position:fixed;inset:0;z-index:5;background:#140A18;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .3s,visibility .3s}
 .splash.hide{opacity:0;visibility:hidden;pointer-events:none}
 .crest{width:64px;height:64px;border-radius:18px;background:var(--grad);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 34px -8px rgba(203,17,171,.75)}
 .crest svg{height:18px;width:auto}
-.splash-txt{font-size:13px;color:var(--mu);letter-spacing:.04em}
-.fab-wrap{position:fixed;bottom:14px;right:14px;z-index:10;display:flex;gap:8px;opacity:.35;transition:opacity .2s}
-.fab-wrap:hover,.fab-wrap:focus-within{opacity:1}
-.btn{border:1px solid rgba(255,255,255,.22);background:rgba(26,14,32,.92);backdrop-filter:blur(10px);color:#fff;padding:7px 12px;border-radius:10px;font-size:11.5px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;white-space:nowrap}
+.splash-txt{font-size:13px;color:var(--mu)}
+.fab{position:fixed;bottom:14px;right:14px;z-index:10;opacity:.3;transition:opacity .2s}
+.fab:hover{opacity:1}
+.btn{border:1px solid rgba(255,255,255,.22);background:rgba(26,14,32,.92);color:#fff;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;min-height:34px}
 .btn:hover{background:rgba(107,29,123,.85);border-color:var(--mag)}
-.btn.pri{background:var(--grad);border-color:transparent;padding:10px 16px;font-size:13.5px;min-height:42px}
-.gate{margin:auto;width:min(540px,calc(100% - 32px));background:rgba(32,18,42,.96);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:24px;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
-.gate h1{font-size:20px;font-weight:700;margin-bottom:8px}
-.gate p{font-size:13px;line-height:1.55;color:var(--mu);margin-bottom:14px}
+.btn.pri{background:var(--grad);border-color:transparent;padding:10px 16px;font-size:14px;min-height:42px;width:100%}
+.gate{margin:auto;width:min(420px,calc(100% - 32px));background:rgba(32,18,42,.96);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:26px;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.gate-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.gate-logo{width:42px;height:42px;border-radius:12px;background:var(--grad);display:flex;align-items:center;justify-content:center;flex:0 0 42px}
+.gate-logo svg{height:13px;width:auto}
+.gate h1{font-size:19px;font-weight:700}
+.gate p{font-size:13px;line-height:1.5;color:var(--mu);margin-bottom:16px}
 .fld{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .fld label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
-.fld input{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px 12px;font-size:13.5px;color:#fff;outline:none;min-height:42px;width:100%}
+.fld input{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:11px 13px;font-size:14px;color:#fff;outline:none;min-height:44px;width:100%}
 .fld input:focus{border-color:var(--mag)}
-.row{display:flex;gap:9px;flex-wrap:wrap}
 .err{font-size:12px;color:#F08080;margin-top:8px;min-height:16px}
 </style>
 </head>
 <body>
 <div class="splash" id="splash">
-  <div class="crest"><svg xmlns="http://www.w3.org/2000/svg" width="83" height="28" fill="none" viewBox="0 0 83 28"><path fill="#fff" d="M23.514 27.096h-5.318l-3.34-5.88H0v-4.222h16.722c1.925 0 3.485-1.545 3.485-3.451s-1.56-3.452-3.485-3.452H0V5.88h17.36c4.276 0 7.743 3.433 7.743 7.668 0 3.339-2.159 6.171-5.167 7.224zm23.306-5.88h-2.707l-4.227-7.47-4.23 7.47H32.95L24.266 5.88h5.314l4.723 8.335 4.722-8.335h1.72l4.722 8.334 4.722-8.334h5.314zm27.478 0h-17.36v-4.222H73.66c1.925 0 3.486-1.545 3.486-3.451s-1.56-3.451-3.486-3.451H56.938V0h5.183v5.88h12.177c4.276 0 7.743 3.433 7.743 7.668s-3.467 7.668-7.743 7.668"/></svg></div>
+  <div class="crest" id="logoBox"></div>
   <div class="splash-txt" id="splashTxt">Загрузка ВБИ — RWB...</div>
 </div>
 <main class="stage" id="stage"></main>
-<div class="fab-wrap" id="fab" style="display:none">
-  <a class="btn" id="openTab" target="_blank" rel="noopener" title="Открыть в новой вкладке">↗</a>
-  <button class="btn" id="change" title="Настроить ссылку">⚙</button>
-</div>
+<div class="fab" id="fab" style="display:none"><button class="btn" id="logoutBtn">Выйти</button></div>
 <script>
 (function(){
-  var KEY='vbi_gas_url';
-  var DEFAULT_GAS_URL='https://script.google.com/macros/s/AKfycbzuWvTLe0cAf16jE4HpZEQvrrdfUas28u7dmw41wZUHw2KaHCC1tBvATiSKrAGTIzJRWg/exec';
+  var TOKEN_KEY='vbi_rwb_token';
+  var GAS_URL='https://google.com';
+  var RWB_SVG='<svg xmlns="http://w3.org" width="83" height="28" fill="none" viewBox="0 0 83 28"><path fill="#fff" d="M23.514 27.096h-5.318l-3.34-5.88H0v-4.222h16.722c1.925 0 3.485-1.545 3.485-3.451s-1.56-3.452-3.485-3.452H0V5.88h17.36c4.276 0 7.743 3.433 7.743 7.668 0 3.339-2.159 6.171-5.167 7.224zm23.306-5.88h-2.707l-4.227-7.47-4.23 7.47H32.95L24.266 5.88h5.314l4.723 8.335 4.722-8.335h1.72l4.722 8.334 4.722-8.334h5.314zm27.478 0h-17.36v-4.222H73.66c1.925 0 3.486-1.545 3.486-3.451s-1.56-3.451-3.486-3.451H56.938V0h5.183v5.88h12.177c4.276 0 7.743 3.433 7.743 7.668s-3.467 7.668-7.743 7.668"/></svg>';
+  document.getElementById('logoBox').innerHTML=RWB_SVG;
+
   var stage=document.getElementById('stage');
   var splash=document.getElementById('splash');
   var splashTxt=document.getElementById('splashTxt');
   var fab=document.getElementById('fab');
-  var openTab=document.getElementById('openTab');
-  var change=document.getElementById('change');
-
-  function detectRoleTitle(){
-    var p=new URLSearchParams(location.search);
-    var t=String(p.get('token')||'').trim().toLowerCase();
-    var role='Гость';
-    if(t.indexOf('dev_')===0) role='Разработчик';
-    else if(t.indexOf('boss_')===0 || t.indexOf('dir_')===0) role='Руководитель';
-    else if(t.indexOf('ctr_')===0) role='Подрядчик';
-    else if(t.indexOf('obs_')===0) role='Наблюдатель';
-    else if(t) role='Портал';
-    var fullTitle='ВБИ — RWB ('+role+')';
-    document.title=fullTitle;
-    if(splashTxt) splashTxt.textContent='Загрузка: '+fullTitle+'...';
-  }
-  detectRoleTitle();
 
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
   function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
-  function params(){var p=new URLSearchParams(location.search),o={};p.forEach(function(v,k){o[k]=v});return o}
-  function buildUrl(base){
-    var p=params(),u;
-    try{u=new URL(base)}catch(e){return null}
-    if(u.protocol!=='https:')return null;
-    Object.keys(p).forEach(function(k){if(k!=='tab'||p[k])u.searchParams.set(k,p[k])});
-    return u.toString();
+
+  function setRoleTitle(token){
+    var t=String(token||'').trim().toLowerCase();
+    var role='Гость';
+    if(t.indexOf('dev_')===0) role='Разработчик';
+    else if(t.indexOf('boss_')===0||t.indexOf('dir_')===0) role='Руководитель';
+    else if(t.indexOf('ctr_')===0) role='Подрядчик';
+    else if(t.indexOf('obs_')===0) role='Наблюдатель';
+    else if(t) role='Портал';
+    var full='ВБИ — RWB ('+role+')';
+    document.title=full;
+    if(splashTxt) splashTxt.textContent='Загрузка: '+full+'...';
   }
-  function mount(base){
-    var url=buildUrl(base);
-    if(!url){splash.classList.add('hide');gate('Ссылка должна начинаться с https:// и вести на /exec вашего приложения.');return}
+
+  function resolveAndHideToken(){
+    var p=new URLSearchParams(location.search);
+    var urlToken=String(p.get('token')||'').trim();
+    if(urlToken){
+      lsSet(TOKEN_KEY,urlToken);
+      p.delete('token');
+      var q=p.toString();
+      try{history.replaceState({},document.title,location.pathname+(q?'?'+q:'')+location.hash)}catch(e){}
+      return urlToken;
+    }
+    return String(lsGet(TOKEN_KEY)||'').trim();
+  }
+
+  function mount(token){
+    setRoleTitle(token);
+    var u=new URL(GAS_URL);
+    var p=new URLSearchParams(location.search);
+    p.forEach(function(v,k){if(k!=='token')u.searchParams.set(k,v)});
+    u.searchParams.set('token',token);
     stage.innerHTML='';
     var f=document.createElement('iframe');
     f.setAttribute('allow','camera *; clipboard-write *; fullscreen *');
     f.setAttribute('referrerpolicy','no-referrer-when-downgrade');
     f.onload=function(){splash.classList.add('hide')};
     setTimeout(function(){splash.classList.add('hide')},5000);
-    f.src=url;
+    f.src=u.toString();
     stage.appendChild(f);
-    openTab.href=url;
-    fab.style.display='flex';
+    fab.style.display='block';
   }
-  function gate(msg){
+
+  function showLogin(msg){
+    splash.classList.add('hide');
     fab.style.display='none';
+    setRoleTitle('');
     stage.innerHTML='';
     var d=document.createElement('div');
     d.className='gate';
-    d.innerHTML='<h1>Настройка подключения</h1>'+
-      '<p>Укажите адрес веб-приложения Google Apps Script (оканчивается на <b>/exec</b>).</p>'+
-      '<div class="fld"><label>Ссылка Apps Script</label><input id="u" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></div>'+
-      '<div class="row"><button class="btn pri" id="go">Подключить</button><button class="btn" id="rst" style="min-height:42px">Сбросить по умолчанию</button></div>'+
-      '<div class="err" id="e"></div>';
+    d.innerHTML='<div class="gate-head"><div class="gate-logo">'+RWB_SVG+'</div><h1>ВБИ — RWB</h1></div>'+
+      '<p>Введите персональный токен доступа. После входа он сохранится в браузере и скроется из адресной строки.</p>'+
+      '<div class="fld"><label>Персональный токен</label><input id="tokInp" type="password" placeholder="Введите токен..." autocomplete="off"></div>'+
+      '<button class="btn pri" id="loginBtn">Войти в портал</button>'+
+      '<div class="err" id="errBox"></div>';
     stage.appendChild(d);
-    var inp=document.getElementById('u'),err=document.getElementById('e');
+    var inp=document.getElementById('tokInp'),err=document.getElementById('errBox');
     if(msg)err.textContent=msg;
-    inp.value=lsGet(KEY)||DEFAULT_GAS_URL;
-    document.getElementById('go').onclick=function(){
+    function submit(){
       var v=String(inp.value||'').trim();
-      if(!v||v.indexOf('/exec')<0||!buildUrl(v)){err.textContent='Укажите корректную ссылку, содержащую /exec';return}
-      lsSet(KEY,v);mount(v);
-    };
-    document.getElementById('rst').onclick=function(){lsDel(KEY);mount(DEFAULT_GAS_URL)};
+      if(!v){err.textContent='Введите токен доступа.';return}
+      lsSet(TOKEN_KEY,v);
+      splash.classList.remove('hide');
+      mount(v);
+    }
+    document.getElementById('loginBtn').onclick=submit;
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')submit()});
+    inp.focus();
   }
-  change.onclick=function(){splash.classList.add('hide');gate('')};
-  var saved=lsGet(KEY)||DEFAULT_GAS_URL;
-  mount(saved);
+
+  document.getElementById('logoutBtn').onclick=function(){
+    lsDel(TOKEN_KEY);
+    showLogin('Токен удалён из памяти этого браузера.');
+  };
+
+  var activeToken=resolveAndHideToken();
+  if(activeToken) mount(activeToken);
+  else showLogin('');
 })();
 </script>
 </body>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<meta name="referrer" content="no-referrer">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
@@ -459,7 +460,7 @@ iframe{
     if (t.indexOf('dev_') === 0) return 'Разработчик';
     if (t.indexOf('boss_') === 0 || t.indexOf('dir_') === 0) return 'Руководитель';
     if (t.indexOf('ctr_') === 0) return 'Подрядчик';
-    if (t.indexOf('obs_') === 0) return 'Наблюдатель';
+    if (/^obs\d?_/.test(t)) return 'Наблюдатель';
     if (t.indexOf('rwb_') === 0) return 'Защищённый вход';
     return 'Портал';
   }

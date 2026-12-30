@@ -1,0 +1,693 @@
+(function () {
+  'use strict';
+
+  var TOKEN_KEY = 'vbi_rwb_token';
+  var THEME_KEY = 'vbi_rwb_theme';
+  var SAFE_QUERY_PARAMS = {
+    tab: 1,
+    view: 1,
+    mode: 1,
+    date: 1,
+    day: 1,
+    theme: 1,
+    contract: 1,
+    embed: 1,
+    v: 1,
+    lang: 1
+  };
+
+  var GAS_ORIGIN = 'https://script.google.com';
+  // Замените на ваш актуальный Deployment ID при публикации новой версии веб-приложения
+  var DEPLOY_ID = 'AKfycbzuWvTLe0cAf16jE4HpZEQvrrdfUas28u7dmw41wZUHw2KaHCC1tBvATiSKrAGTIzJRWg';
+  var GAS_URL = GAS_ORIGIN + '/macros/s/' + DEPLOY_ID + '/exec';
+  var GAS_URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
+  var TRUSTED_ORIGIN_RE = /^https:\/\/([a-z0-9-]+\.)?(script\.google\.com|googleusercontent\.com)$/i;
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var RWB_PATH =
+    'M23.514 27.096h-5.318l-3.34-5.88H0v-4.222h16.722c1.925 0 3.485-1.545 3.485-3.451s-1.56-3.452-3.485-3.452H0V5.88h17.36c4.276 0 7.743 3.433 7.743 7.668 0 3.339-2.159 6.171-5.167 7.224zm23.306-5.88h-2.707l-4.227-7.47-4.23 7.47H32.95L24.266 5.88h5.314l4.723 8.335 4.722-8.335h1.72l4.722 8.334 4.722-8.334h5.314zm27.478 0h-17.36v-4.222H73.66c1.925 0 3.486-1.545 3.486-3.451s-1.56-3.451-3.486-3.451H56.938V0h5.183v5.88h12.177c4.276 0 7.743 3.433 7.743 7.668s-3.467 7.668-7.743 7.668';
+
+  var stage = document.getElementById('stage');
+  var splash = document.getElementById('splash');
+  var splashTxt = document.getElementById('splashTxt');
+  var splashSub = document.getElementById('splashSub');
+  var splashLoader = document.getElementById('splashLoader');
+  var splashActs = document.getElementById('splashActs');
+  var offlineBar = document.getElementById('offlineBar');
+  var fabWrap = document.getElementById('fabWrap');
+  var fabMenu = document.getElementById('fabMenu');
+  var fabToggle = document.getElementById('fabToggle');
+  var fabRoleTxt = document.getElementById('fabRoleTxt');
+  var fabSubTxt = document.getElementById('fabSubTxt');
+  var fabBadge = document.getElementById('fabBadge');
+  var fabDot = document.getElementById('fabDot');
+  var actFull = document.getElementById('actFull');
+  var actTheme = document.getElementById('actTheme');
+  var themeMeta = document.getElementById('themeMeta');
+
+  var memoryToken = '';
+  var currentToken = '';
+  var currentFrame = null;
+  var sessionChannel = '';
+  var loadTimer = null;
+  var lastStateTs = 0;
+
+  if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) {
+    actFull.hidden = true;
+  }
+
+  function storageGet(area, k) {
+    try { return area.getItem(k); } catch (e) { return null; }
+  }
+  function storageSet(area, k, v) {
+    try { area.setItem(k, v); return true; } catch (e) { return false; }
+  }
+  function storageDel(area, k) {
+    try { area.removeItem(k); } catch (e) {}
+  }
+
+  function lsGet(k) { return storageGet(window.localStorage, k); }
+  function lsSet(k, v) { return storageSet(window.localStorage, k, v); }
+  function lsDel(k) { storageDel(window.localStorage, k); }
+  function ssGet(k) { return storageGet(window.sessionStorage, k); }
+  function ssSet(k, v) { return storageSet(window.sessionStorage, k, v); }
+  function ssDel(k) { storageDel(window.sessionStorage, k); }
+
+  function genChannel() {
+    var arr = new Uint8Array(16);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(arr);
+    } else {
+      for (var i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+    }
+    var out = '';
+    for (var j = 0; j < arr.length; j++) {
+      out += ('0' + arr[j].toString(16)).slice(-2);
+    }
+    return out;
+  }
+
+  function getTheme() {
+    var q = new URLSearchParams(window.location.search).get('theme');
+    if (q === 'light' || q === 'dark') return q;
+    var saved = lsGet(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      return 'light';
+    }
+    return 'dark';
+  }
+
+  function applyTheme(theme, notifyFrame) {
+    var t = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    themeMeta.setAttribute('content', t === 'light' ? '#F6F4F8' : '#2A0B31');
+    actTheme.textContent = t === 'light' ? 'Тёмная тема' : 'Светлая тема';
+    lsSet(THEME_KEY, t);
+    if (notifyFrame) sendCmd('theme', t);
+  }
+
+  function createLogoSvg(width, height) {
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('width', String(width));
+    svg.setAttribute('height', String(height));
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('viewBox', '0 0 83 28');
+    svg.setAttribute('aria-hidden', 'true');
+    var path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('fill', '#fff');
+    path.setAttribute('d', RWB_PATH);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function createEyeSvg(off) {
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('width', '18');
+    svg.setAttribute('height', '18');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+
+    var p1 = document.createElementNS(SVG_NS, 'path');
+    if (off) {
+      p1.setAttribute('d', 'M10.7 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.2');
+      var p2 = document.createElementNS(SVG_NS, 'path');
+      p2.setAttribute('d', 'M6.6 6.6A17.8 17.8 0 0 0 2 12s3.5 7 10 7a10.7 10.7 0 0 0 5.4-1.6');
+      var ln = document.createElementNS(SVG_NS, 'line');
+      ln.setAttribute('x1', '2');
+      ln.setAttribute('y1', '2');
+      ln.setAttribute('x2', '22');
+      ln.setAttribute('y2', '22');
+      svg.appendChild(p1);
+      svg.appendChild(p2);
+      svg.appendChild(ln);
+    } else {
+      p1.setAttribute('d', 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z');
+      var c = document.createElementNS(SVG_NS, 'circle');
+      c.setAttribute('cx', '12');
+      c.setAttribute('cy', '12');
+      c.setAttribute('r', '3');
+      svg.appendChild(p1);
+      svg.appendChild(c);
+    }
+    return svg;
+  }
+
+  function sanitizeTokenInput(raw) {
+    var s = String(raw || '').replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s) || s.indexOf('token=') >= 0) {
+      try {
+        var parsed = /^https?:\/\//i.test(s) ? new URL(s) : new URL(s, 'https://example.invalid/');
+        var qTok = parsed.searchParams.get('token');
+        if (qTok) return qTok.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+        var hash = String(parsed.hash || '').replace(/^#/, '');
+        if (hash) {
+          var hp = new URLSearchParams(hash);
+          var hTok = hp.get('token');
+          if (hTok) return hTok.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+        }
+      } catch (e) {}
+    }
+    return s;
+  }
+
+  function isReasonableToken(tok) {
+    return tok.length >= 6 && tok.length <= 256 && !/[\s<>"'`]/.test(tok);
+  }
+
+  function guessRoleLabel(token) {
+    var t = String(token || '').trim().toLowerCase();
+    if (!t) return 'Гость';
+    if (t.indexOf('dev_') === 0) return 'Разработчик';
+    if (t.indexOf('boss_') === 0 || t.indexOf('dir_') === 0) return 'Руководитель';
+    if (t.indexOf('ctr_') === 0) return 'Подрядчик';
+    if (/^obs\d?_/.test(t)) return 'Наблюдатель';
+    if (t.indexOf('rwb_') === 0) return 'Защищённый вход';
+    return 'Портал';
+  }
+
+  function setRoleTitle(roleLabel, tabTitle, pending) {
+    var parts = [];
+    if (tabTitle) parts.push(tabTitle);
+    if (roleLabel) parts.push(roleLabel);
+    var prefix = pending > 0 ? '(' + pending + ') ' : '';
+    document.title = prefix + 'ВБИ — RWB' + (parts.length ? ' · ' + parts.join(' — ') : '');
+  }
+
+  function setFabOpen(open) {
+    fabMenu.classList.toggle('open', open);
+    fabWrap.classList.toggle('open', open);
+    fabToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function updateOnlineState() {
+    var online = navigator.onLine !== false;
+    offlineBar.classList.toggle('on', !online);
+    fabDot.classList.toggle('warn', !online);
+  }
+
+  function clearLoadTimer() {
+    if (loadTimer) {
+      clearTimeout(loadTimer);
+      loadTimer = null;
+    }
+  }
+
+  function showSplash(title, sub, timedOut) {
+    splash.classList.remove('hide');
+    splashTxt.textContent = title || 'Загрузка ВБИ — RWB…';
+    splashSub.textContent = sub || 'Подключение к защищённому серверу Google Apps Script';
+    splashLoader.hidden = !!timedOut;
+    splashActs.classList.toggle('on', !!timedOut);
+  }
+
+  function hideSplash() {
+    clearLoadTimer();
+    splash.classList.add('hide');
+  }
+
+  function clearNode(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function unmountFrame() {
+    clearLoadTimer();
+    if (currentFrame) {
+      try { currentFrame.src = 'about:blank'; } catch (e) {}
+      currentFrame.onload = null;
+      currentFrame.onerror = null;
+      if (currentFrame.parentNode) currentFrame.parentNode.removeChild(currentFrame);
+      currentFrame = null;
+    }
+    sessionChannel = '';
+    clearNode(stage);
+  }
+
+  function sendCmd(action, value) {
+    if (!currentFrame || !currentFrame.contentWindow || !sessionChannel) return;
+    try {
+      var msg = {
+        type: 'RWB_CMD',
+        action: String(action || ''),
+        channel: sessionChannel
+      };
+      if (typeof value !== 'undefined') msg.value = value;
+      currentFrame.contentWindow.postMessage(msg, GAS_ORIGIN);
+    } catch (e) {}
+  }
+
+  function resolveAndHideToken() {
+    var q = new URLSearchParams(window.location.search);
+    var urlToken = sanitizeTokenInput(q.get('token'));
+    var changed = false;
+
+    if (urlToken) {
+      q.delete('token');
+      changed = true;
+    }
+
+    var rawHash = String(window.location.hash || '').replace(/^#/, '');
+    var hashToken = '';
+    var newHash = window.location.hash;
+    if (rawHash && rawHash.indexOf('token=') >= 0) {
+      var hp = new URLSearchParams(rawHash);
+      hashToken = sanitizeTokenInput(hp.get('token'));
+      if (hashToken) {
+        hp.delete('token');
+        var hs = hp.toString();
+        newHash = hs ? '#' + hs : '';
+        changed = true;
+      }
+    }
+
+    var found = urlToken || hashToken;
+    if (changed) {
+      var qs = q.toString();
+      try {
+        window.history.replaceState({}, document.title, window.location.pathname + (qs ? '?' + qs : '') + newHash);
+      } catch (e) {}
+    }
+
+    // Токен из URL держим в sessionStorage (живёт только до закрытия вкладки),
+    // а в localStorage сохраняем лишь при явном согласии пользователя «Запомнить».
+    if (found && isReasonableToken(found)) {
+      ssSet(TOKEN_KEY, found);
+      memoryToken = found;
+      return found;
+    }
+    var sessionSaved = sanitizeTokenInput(ssGet(TOKEN_KEY));
+    if (sessionSaved && isReasonableToken(sessionSaved)) {
+      memoryToken = sessionSaved;
+      return sessionSaved;
+    }
+    var saved = sanitizeTokenInput(lsGet(TOKEN_KEY));
+    if (saved && isReasonableToken(saved)) {
+      memoryToken = saved;
+      return saved;
+    }
+    return memoryToken || '';
+  }
+
+  function buildTargetUrl(token, ch) {
+    if (!GAS_URL_RE.test(GAS_URL)) {
+      throw new Error('Некорректный адрес развёртывания Google Apps Script.');
+    }
+    var u = new URL(GAS_URL);
+    var p = new URLSearchParams(window.location.search);
+    var count = 0;
+    p.forEach(function (v, k) {
+      if (count >= 12) return;
+      if (Object.prototype.hasOwnProperty.call(SAFE_QUERY_PARAMS, k)) {
+        var val = String(v || '').slice(0, 64);
+        if (val) {
+          u.searchParams.set(k, val);
+          count++;
+        }
+      }
+    });
+    if (!u.searchParams.has('theme')) {
+      u.searchParams.set('theme', document.documentElement.getAttribute('data-theme') || 'dark');
+    }
+    u.searchParams.set('ch', ch);
+    u.searchParams.set('token', token);
+    return u.toString();
+  }
+
+  function mount(token) {
+    var clean = sanitizeTokenInput(token);
+    if (!isReasonableToken(clean)) {
+      showLogin('Некорректный формат токена. Проверьте, что ссылка скопирована полностью.');
+      return;
+    }
+
+    currentToken = clean;
+    memoryToken = clean;
+    ssSet(TOKEN_KEY, clean);
+    lastStateTs = 0;
+
+    var initialRole = guessRoleLabel(clean);
+    setRoleTitle(initialRole, '', 0);
+    fabRoleTxt.textContent = initialRole;
+    fabSubTxt.textContent = 'ВБИ — RWB Enterprise';
+    fabBadge.hidden = true;
+    setFabOpen(false);
+
+    if (navigator.onLine === false) {
+      unmountFrame();
+      fabWrap.classList.add('on');
+      showSplash(
+        'Нет подключения к сети',
+        'Проверьте интернет-соединение и нажмите «Повторить».',
+        true
+      );
+      return;
+    }
+
+    unmountFrame();
+    var ch = genChannel();
+    var targetUrl;
+    try {
+      targetUrl = buildTargetUrl(clean, ch);
+    } catch (err) {
+      showLogin(err.message);
+      return;
+    }
+
+    showSplash(
+      'Загрузка: ВБИ — RWB',
+      initialRole === 'Защищённый вход'
+        ? 'Проверка токена и открытие портала…'
+        : 'Роль: ' + initialRole + ' · подключение к серверу…',
+      false
+    );
+
+    var f = document.createElement('iframe');
+    f.setAttribute('title', 'ВБИ — RWB Enterprise');
+    f.setAttribute('allow', 'camera *; clipboard-write *; fullscreen *');
+    f.setAttribute('referrerpolicy', 'no-referrer');
+    f.setAttribute(
+      'sandbox',
+      'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals allow-top-navigation-by-user-activation'
+    );
+
+    f.onload = function () {
+      hideSplash();
+      setTimeout(function () {
+        sendCmd('ping');
+        sendCmd('theme', document.documentElement.getAttribute('data-theme') || 'dark');
+      }, 450);
+    };
+    f.onerror = function () {
+      showSplash(
+        'Не удалось загрузить портал',
+        'Сервер Google Apps Script не ответил. Попробуйте повторить или проверить токен.',
+        true
+      );
+    };
+
+    clearLoadTimer();
+    loadTimer = setTimeout(function () {
+      if (!lastStateTs) {
+        showSplash(
+          'Загрузка занимает больше обычного',
+          'Проверьте интернет или блокировщики рекламы, либо перезагрузите окно.',
+          true
+        );
+      }
+    }, 15000);
+
+    sessionChannel = ch;
+    currentFrame = f;
+    f.src = targetUrl;
+    stage.appendChild(f);
+    fabWrap.classList.add('on');
+  }
+
+  function showLogin(msg) {
+    hideSplash();
+    unmountFrame();
+    setFabOpen(false);
+    fabWrap.classList.remove('on');
+    setRoleTitle('', '', 0);
+    clearNode(stage);
+
+    var wrap = document.createElement('div');
+    wrap.className = 'gate-wrap';
+
+    var card = document.createElement('div');
+    card.className = 'gate';
+
+    var head = document.createElement('div');
+    head.className = 'gate-head';
+    var brand = document.createElement('div');
+    brand.className = 'gate-brand';
+    var logo = document.createElement('div');
+    logo.className = 'gate-logo';
+    logo.appendChild(createLogoSvg(30, 11));
+    var h1 = document.createElement('h1');
+    h1.textContent = 'ВБИ — RWB';
+    brand.appendChild(logo);
+    brand.appendChild(h1);
+
+    var themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.className = 'theme-btn';
+    function syncThemeBtn() {
+      themeBtn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? 'Тёмная' : 'Светлая';
+    }
+    syncThemeBtn();
+    themeBtn.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      applyTheme(next, false);
+      syncThemeBtn();
+    });
+
+    head.appendChild(brand);
+    head.appendChild(themeBtn);
+
+    var lead = document.createElement('p');
+    lead.className = 'lead';
+    lead.textContent = 'Введите персональный токен доступа или вставьте полную ссылку входа. Токен сразу скроется из адресной строки.';
+
+    var fld = document.createElement('div');
+    fld.className = 'fld';
+    var lbl = document.createElement('label');
+    lbl.setAttribute('for', 'tokInp');
+    lbl.textContent = 'Персональный токен (rwb_…)';
+
+    var inpBox = document.createElement('div');
+    inpBox.className = 'inp-box';
+    var inp = document.createElement('input');
+    inp.id = 'tokInp';
+    inp.type = 'password';
+    inp.placeholder = 'Вставьте токен или ссылку…';
+    inp.autocomplete = 'off';
+    inp.autocapitalize = 'none';
+    inp.spellcheck = false;
+
+    var eyeBtn = document.createElement('button');
+    eyeBtn.type = 'button';
+    eyeBtn.className = 'eye-btn';
+    eyeBtn.setAttribute('aria-label', 'Показать или скрыть токен');
+    eyeBtn.appendChild(createEyeSvg(false));
+
+    inpBox.appendChild(inp);
+    inpBox.appendChild(eyeBtn);
+    fld.appendChild(lbl);
+    fld.appendChild(inpBox);
+
+    var chkLbl = document.createElement('label');
+    chkLbl.className = 'chk';
+    var rememberChk = document.createElement('input');
+    rememberChk.type = 'checkbox';
+    rememberChk.id = 'rememberChk';
+    // По умолчанию ВЫКЛЮЧЕНО для безопасности на общих и рабочих устройствах
+    rememberChk.checked = false;
+    var chkText = document.createElement('span');
+    chkText.textContent = 'Запомнить на этом устройстве';
+    chkLbl.appendChild(rememberChk);
+    chkLbl.appendChild(chkText);
+
+    var loginBtn = document.createElement('button');
+    loginBtn.type = 'button';
+    loginBtn.className = 'btn pri';
+    loginBtn.textContent = 'Войти в портал';
+
+    var errBox = document.createElement('div');
+    errBox.className = 'err';
+    errBox.setAttribute('role', 'alert');
+    if (msg) errBox.textContent = msg;
+
+    var hint = document.createElement('div');
+    hint.className = 'hint';
+    hint.textContent = 'Без галочки «Запомнить» токен удаляется автоматически при закрытии вкладки браузера.';
+
+    card.appendChild(head);
+    card.appendChild(lead);
+    card.appendChild(fld);
+    card.appendChild(chkLbl);
+    card.appendChild(loginBtn);
+    card.appendChild(errBox);
+    card.appendChild(hint);
+    wrap.appendChild(card);
+    stage.appendChild(wrap);
+
+    eyeBtn.addEventListener('click', function () {
+      var show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      clearNode(eyeBtn);
+      eyeBtn.appendChild(createEyeSvg(show));
+      inp.focus();
+    });
+
+    function submit() {
+      var tok = sanitizeTokenInput(inp.value);
+      if (!tok) {
+        errBox.textContent = 'Введите токен доступа или вставьте ссылку.';
+        inp.focus();
+        return;
+      }
+      if (!isReasonableToken(tok)) {
+        errBox.textContent = 'Некорректный формат токена (проверьте отсутствие пробелов и лишних символов).';
+        inp.focus();
+        return;
+      }
+      if (rememberChk.checked) {
+        lsSet(TOKEN_KEY, tok);
+      } else {
+        lsDel(TOKEN_KEY);
+      }
+      ssSet(TOKEN_KEY, tok);
+      memoryToken = tok;
+      mount(tok);
+    }
+
+    loginBtn.addEventListener('click', submit);
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submit();
+      }
+    });
+    inp.addEventListener('input', function () {
+      if (errBox.textContent) errBox.textContent = '';
+    });
+    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 50);
+  }
+
+  function logout(message) {
+    lsDel(TOKEN_KEY);
+    ssDel(TOKEN_KEY);
+    memoryToken = '';
+    currentToken = '';
+    showLogin(message || 'Токен удалён из памяти этого браузера.');
+  }
+
+  window.addEventListener('message', function (e) {
+    if (!e || !e.origin || !TRUSTED_ORIGIN_RE.test(e.origin)) return;
+    if (!currentFrame || e.source !== currentFrame.contentWindow) return;
+    var d = e.data;
+    if (!d || typeof d !== 'object' || d.type !== 'RWB_STATE') return;
+    if (!sessionChannel || d.channel !== sessionChannel) return;
+
+    lastStateTs = Date.now();
+    hideSplash();
+
+    var roleLabel = typeof d.roleLabel === 'string' ? d.roleLabel.slice(0, 48) : '';
+    var userLabel = typeof d.label === 'string' ? d.label.slice(0, 64) : '';
+    var scope = typeof d.scope === 'string' ? d.scope.slice(0, 64) : '';
+    var tabTitle = typeof d.tabTitle === 'string' ? d.tabTitle.slice(0, 40) : '';
+    var pending = typeof d.pending === 'number' && isFinite(d.pending) && d.pending > 0 ? Math.floor(d.pending) : 0;
+
+    setRoleTitle(roleLabel || userLabel || guessRoleLabel(currentToken), tabTitle, pending);
+    fabRoleTxt.textContent = roleLabel || 'Портал';
+    fabSubTxt.textContent = [userLabel, scope].filter(Boolean).join(' · ') || 'ВБИ — RWB Enterprise';
+
+    if (pending > 0) {
+      fabBadge.textContent = String(pending > 99 ? '99+' : pending);
+      fabBadge.hidden = false;
+    } else {
+      fabBadge.hidden = true;
+    }
+
+    if (d.theme === 'light' || d.theme === 'dark') {
+      applyTheme(d.theme, false);
+    }
+  });
+
+  fabToggle.addEventListener('click', function (e) {
+    e.stopPropagation();
+    setFabOpen(!fabMenu.classList.contains('open'));
+  });
+  document.addEventListener('click', function (e) {
+    if (fabMenu.classList.contains('open') && !fabWrap.contains(e.target)) {
+      setFabOpen(false);
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && fabMenu.classList.contains('open')) {
+      setFabOpen(false);
+    }
+  });
+
+  document.getElementById('actRefresh').addEventListener('click', function () {
+    setFabOpen(false);
+    sendCmd('refresh');
+  });
+  document.getElementById('actReload').addEventListener('click', function () {
+    setFabOpen(false);
+    if (currentToken) mount(currentToken);
+  });
+  actTheme.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    applyTheme(next, true);
+    setFabOpen(false);
+  });
+  actFull.addEventListener('click', function () {
+    setFabOpen(false);
+    var doc = document;
+    var el = doc.documentElement;
+    try {
+      if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+        if (el.requestFullscreen) el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } else {
+        if (doc.exitFullscreen) doc.exitFullscreen();
+        else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+      }
+    } catch (e) {}
+  });
+  document.getElementById('logoutBtn').addEventListener('click', function () {
+    logout('Токен удалён из памяти этого браузера.');
+  });
+  document.getElementById('retryBtn').addEventListener('click', function () {
+    if (currentToken) mount(currentToken);
+    else showLogin('');
+  });
+  document.getElementById('switchTokBtn').addEventListener('click', function () {
+    logout('Введите новый токен доступа.');
+  });
+
+  window.addEventListener('online', function () {
+    updateOnlineState();
+    if (currentToken && !currentFrame) mount(currentToken);
+  });
+  window.addEventListener('offline', updateOnlineState);
+
+  if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+    });
+  }
+
+  applyTheme(getTheme(), false);
+  updateOnlineState();
+  var activeToken = resolveAndHideToken();
+  if (activeToken) mount(activeToken);
+  else showLogin('');
+})();

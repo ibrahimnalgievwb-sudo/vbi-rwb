@@ -2,6 +2,10 @@
 const MANAGED_TRIGGERS_ = [
   'dailyMorningRoutine',
   'eveningDigestTrigger',
+  'dailyDeadlineTrigger',
+  'dailyDeadlineExactTrigger',
+  'weeklyDeadlineTrigger',
+  'weeklyDeadlineExactTrigger',
   'rebuildVorTotalsNow',
   'onEditTrigger',
   'onChangeTrigger'
@@ -48,11 +52,13 @@ function onOpen() {
     .addItem('🔐 Обновить «Доступ_и_токены»', 'initOrUpdateTokensSheet')
     .addItem('🛡 Перевести старые токены в SHA-256 хэши', 'migrateTokensToHashesMenu')
     .addItem('📨 Отправить дайджест сейчас (тест)', 'sendDigestMenu')
+    .addItem('⏰ Проверить дневные отчёты (20:00 МСК)', 'dailyDeadlineMenu')
+    .addItem('📅 Проверить недельные отчёты (Пн 10:30 МСК)', 'weeklyDeadlineMenu')
     .addItem('⚙️ Установить авто-триггеры (безопасно)', 'setupTriggers')
     .addToUi();
 }
 
-function setupTriggers() {
+function installManagedTriggersQuiet_() {
   // Удаляем ТОЛЬКО триггеры, которыми управляет модуль — не трогаем recoveryTick и пользовательские триггеры
   ScriptApp.getProjectTriggers().forEach(t => {
     if (MANAGED_TRIGGERS_.indexOf(t.getHandlerFunction()) >= 0) {
@@ -60,16 +66,26 @@ function setupTriggers() {
     }
   });
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const created = ['dailyMorningRoutine', 'rebuildVorTotalsNow', 'eveningDigestTrigger', 'dailyDeadlineTrigger', 'weeklyDeadlineTrigger', 'onEditTrigger', 'onChangeTrigger'];
   ScriptApp.newTrigger('dailyMorningRoutine').timeBased().everyDays(1).atHour(6).create();
   ScriptApp.newTrigger('rebuildVorTotalsNow').timeBased().everyHours(2).create();
   ScriptApp.newTrigger('eveningDigestTrigger').timeBased().everyDays(1).atHour(19).create();
+  ScriptApp.newTrigger('dailyDeadlineTrigger').timeBased().everyDays(1).atHour(20).create();
+  ScriptApp.newTrigger('weeklyDeadlineTrigger').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(10).create();
   ScriptApp.newTrigger('onEditTrigger').forSpreadsheet(ss).onEdit().create();
   ScriptApp.newTrigger('onChangeTrigger').forSpreadsheet(ss).onChange().create();
+  return { ok: true, installed: created.length, handlers: created };
+}
+
+function setupTriggers() {
+  installManagedTriggersQuiet_();
   SpreadsheetApp.getUi().alert(
     'Авто-триггеры установлены (recoveryTick и пользовательские триггеры сохранены):\n' +
     '• Утро 06:00 — дневной блок, очистка, индекс Диска, дайджест\n' +
     '• Каждые 2 ч — фоновый пересчёт «Агрегаты_ВОР»\n' +
-    '• Вечер 19:00 — вечерний дайджест (если настроен)\n' +
+    '• Вечер 19:00 — вечерний дайджест руководству (если настроен)\n' +
+    '• Ежедневно 20:00 МСК — Email-напоминание подрядчикам о дневном отчёте\n' +
+    '• Понедельник 10:30 МСК — Email-напоминание подрядчикам о недельном отчёте\n' +
     '• onEdit / onChange — синхронизация и сброс кэша'
   );
 }
@@ -96,7 +112,8 @@ function onEditTrigger(e) {
     CONFIG.SHEETS.SUMMARY, CONFIG.SHEETS.FINANCE, CONFIG.SHEETS.FIN_OPS,
     CONFIG.SHEETS.REPORT, CONFIG.SHEETS.WEEKLY, CONFIG.SHEETS.FORMS,
     CONFIG.SHEETS.LINKS, CONFIG.SHEETS.IDS, CONFIG.SHEETS.NOTES,
-    CONFIG.SHEETS.UI_DICT, CONFIG.SHEETS.VOR_AGG
+    CONFIG.SHEETS.UI_DICT, CONFIG.SHEETS.VOR_AGG,
+    CONFIG.SHEETS.CTR_EMAILS, CONFIG.SHEETS.NOTIF_LOG
   ];
   if (dataSheets.indexOf(n) >= 0) {
     // Не сбрасываем кэш при пустых изменениях без значения (например, правка стиля)

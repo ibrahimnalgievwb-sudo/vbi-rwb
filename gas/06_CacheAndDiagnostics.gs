@@ -117,7 +117,15 @@ let removed=0;
 if(p.rowNumber){sh.deleteRow(rowOk_(p.rowNumber,sh));removed=1}
 else{const c=sh.getLastRow()-1;sh.deleteRows(2,c);removed=c}
 SpreadsheetApp.flush();bumpData_();
-return{success:true,removed:removed}})}};
+return{success:true,removed:removed}})},
+weeklyRow:function(a,p){return lock_(function(){devOnly_(a);
+const sh=DAL.ss().getSheetByName(CONFIG.SHEETS.WEEKLY);
+if(!sh)throw new Error('Лист «Недельные_отчеты» не найден.');
+const row=rowOk_(p.rowNumber,sh),W=SC.WEEK;
+const before=sh.getRange(row,1,1,Math.min(W.MAX,6)).getDisplayValues()[0].join(' | ');
+sh.deleteRow(row);SpreadsheetApp.flush();bumpData_();
+Audit.log(a,'Недельный отчёт',row,'удаление',before,'');
+return{success:true,rowNumber:row}})}};
 const Cleanup={
 run:function(){const removed={logs:0,idem:0,audit:0,tails:0,orphans:0},ss=DAL.ss(),cut=shift_(today_(),-CONFIG.KEEP_LOGS);
 [[CONFIG.SHEETS.LOGS,'logs'],[CONFIG.SHEETS.AUDIT,'audit'],[CONFIG.SHEETS.IDEM,'idem']].forEach(cfg=>{
@@ -214,6 +222,7 @@ canViewPortfolio:!!p.canViewPortfolio,
 canEditAll:!!(p.can_edit_registry||p.can_edit_finance||p.can_edit_conclusion),
 canSubmitReports:!!(p.can_submit_daily||p.can_submit_weekly),
 canEditDailyAnytime:!!p.can_edit_daily_anytime,dailyEditDays:CONFIG.EDIT_DAYS,
+myEmailMissing:normRole_(a.role)==='CONTRACTOR'&&typeof Notifications!=='undefined'?!Notifications.hasEmailFast_(scopeName_(a)):false,
 windows:{EDIT_DAYS:CONFIG.EDIT_DAYS,SILENT:CONFIG.SILENT,EXPIRE:CONFIG.EXPIRE,STALE:CONFIG.STALE,PREFETCH:CONFIG.PREFETCH},
 spreadsheetUrl:a.role==='DEV_ROOT'?DAL.ss().getUrl():''}}
 function dashboard_(a,date){if(!a||!a.valid)throw new Error(a&&a.reason||'Доступ запрещён.');
@@ -233,7 +242,8 @@ const WRITE_ACTIONS=['saveConclusion','submitDailyReport','uploadReportPhoto','u
 'updateFinanceItem','finOpSave','finOpStatus','saveNote','saveUi','finOpDelete','initCalculations','saveVor','fixWeek','submitWeeklyReport','updateWeeklyReport','adminCreateUser',
 'adminToggleUser','adminUpdatePermissions','adminRotateToken','adminCreateContractor','adminUpdateContractor',
 'adminDeleteContractor','adminAddForm','adminToggleForm','adminRemoveForm','purgePhoto','purgeReportRow',
-'purgeDayBlock','purgeWeekSnapshot','purgeLogs','purgeAudit','indexDrive','indexPhotos','highlightToday','adminSelfTest'];
+'purgeDayBlock','purgeWeekSnapshot','purgeWeeklyRow','purgeLogs','purgeAudit','purgeNotifLog','indexDrive','indexPhotos','highlightToday','adminSelfTest',
+'saveContractorEmail','runDeadlineNotifications','saveNotificationSettings','adminFlushCache','adminInstallTriggers'];
 function apiDispatch(request){
 const req=request&&typeof request==='object'?request:{},action=String(req.action||'').trim(),
 p=req.payload&&typeof req.payload==='object'&&!Array.isArray(req.payload)?req.payload:{},token=String(req.token||'').trim();
@@ -243,7 +253,8 @@ if(!RateLimiter.check_(token))return fail_('Превышен лимит запр
 if(WRITE_ACTIONS.indexOf(action)>=0&&!RateLimiter.checkWrite_(token))
 return fail_('Слишком много записей за минуту. Подождите немного.');
 const quiet=['getDashboard','refresh','getSyncState','getVorVersion','getReportWindow','reportsIndex','getReportDay',
-'photoData','getContractorContext','getPreviousDayTemplate','getPortfolio','getWeeklyForms','vorTotals','bootstrap'].indexOf(action)>=0;
+'photoData','getContractorContext','getPreviousDayTemplate','getPortfolio','getWeeklyForms','vorTotals','bootstrap',
+'getNotificationEcosystem'].indexOf(action)>=0;
 const a=Auth.auth(token,action,quiet);
 if(!a.valid)throw new Error(a.reason||'Доступ запрещён.');
 const need=x=>Auth.need(a,x);let data;
@@ -293,7 +304,12 @@ try{if(a.permissions.can_view_reports)out.vorTotals=VOR.totals(a).totals}catch(e
 try{if(a.permissions.can_admin_users)out.forms=Forms.list()}catch(e){}
 try{if(a.role==='DEV_ROOT'||a.role==='DIRECTOR')out.deviations=VOR.deviations(a).items}catch(e){}
 try{if(a.permissions.canViewPortfolio||a.role==='DEV_ROOT')out.portfolio=Drive.portfolio(a,{limit:600})}catch(e){}
+try{out.ecosystem=Notifications.ecosystem(a)}catch(e){}
 data=out;break}
+case 'getNotificationEcosystem':data=Notifications.ecosystem(a,{nocache:p.nocache===true});break;
+case 'saveContractorEmail':data=Notifications.saveContractorEmail(a,p);break;
+case 'runDeadlineNotifications':devOnly_(a);data=Notifications.runManual(a,p);break;
+case 'saveNotificationSettings':devOnly_(a);data=Notifications.saveSettings(a,p);break;
 case 'adminListUsers':need('can_admin_users');devOnly_(a);data=Auth.list();break;
 case 'adminCreateUser':need('can_admin_users');devOnly_(a);data=Auth.create(a,p);break;
 case 'adminToggleUser':need('can_admin_users');devOnly_(a);data=Auth.toggle(a,p);break;
@@ -311,10 +327,14 @@ case 'purgePhoto':devOnly_(a);data=Purge.photo(a,p);break;
 case 'purgeReportRow':devOnly_(a);data=Purge.reportRow(a,p);break;
 case 'purgeDayBlock':devOnly_(a);data=Purge.dayBlock(a,p);break;
 case 'purgeWeekSnapshot':devOnly_(a);data=Purge.weekSnapshot(a,p);break;
+case 'purgeWeeklyRow':devOnly_(a);data=Purge.weeklyRow(a,p);break;
 case 'purgeLogs':devOnly_(a);data=Purge.logs(a,p);break;
 case 'purgeAudit':devOnly_(a);data=Purge.audit(a,p);break;
+case 'purgeNotifLog':devOnly_(a);data=Notifications.purgeLogs(a,p);break;
 case 'indexDrive':devOnly_(a);data=Drive.indexLinks();break;
 case 'indexPhotos':devOnly_(a);data=Drive.indexPhotos();break;
+case 'adminFlushCache':devOnly_(a);bumpData_();bumpAuth_();cDel_('ui_dict');cDel_('notes_raw');{let vorSh=0;try{vorSh=VOR.rebuildTotals(a).sheets||0}catch(e){}try{Audit.log(a,'Кэш и ВОР','SYSTEM','сброс','','Агрегаты ВОР: '+vorSh)}catch(e){}data={success:true,flushed:true,vorSheets:vorSh,syncVersion:dataVer_()+'.'+authVer_()}}break;
+case 'adminInstallTriggers':devOnly_(a);{const tr=installManagedTriggersQuiet_();try{Audit.log(a,'Триггеры МСК','SYSTEM','установка','',String(tr.installed))}catch(e){}data={success:true,installed:tr.installed,handlers:tr.handlers,triggers:Notifications.triggerHealth_(),ecosystem:Notifications.ecosystem(a,{nocache:true})}}break;
 case 'adminSelfTest':devOnly_(a);data=selfTest_(a);break;
 default:throw new Error('Неизвестное действие API: '+action)}
 return ok_(data)}catch(e){return fail_(e.message||e)}}
@@ -670,6 +690,57 @@ ksClosures:[{num:'КС-2 №1',ks2Sum:10000000,offsetPct:30,paid:false}]});
 const c2=finCalc_({contractSumNum:20000000,completionPctNum:50,advanceSum:3000000,pay1:1000000,includeDirectPay:true,
 ksClosures:[{num:'КС-2 №1',ks2Sum:10000000,offsetPct:30,paid:true}]});
 return c.paidSum===3000000&&c.ks3PendingSum===7000000&&c.closedSum===10000000&&c.toPaySum===7000000&&c2.paidSum===11000000});
+add('91 Notifications.parseEmails_ и maskEmails_ валидируют и маскируют адреса',()=>{
+const pe=Notifications.parseEmails_('User1@Example.COM; bad-email, user1@example.com, team@test.ru');
+const mk=Notifications.maskEmails_('ivanov@example.com');
+return pe.list.length===2&&pe.invalid.length===1&&pe.list[0]==='user1@example.com'&&mk==='iv***@example.com'});
+add('92 Notifications.saveContractorEmail блокирует чужих подрядчиков и неавторизованные роли',()=>{
+let d1=false,d2=false;
+try{Notifications.saveContractorEmail({valid:true,role:'DIRECTOR',label:'Руководитель'},{contractor:'А',emails:'a@b.ru'})}catch(e){d1=/только/i.test(e.message)}
+try{Notifications.saveContractorEmail({valid:true,role:'CONTRACTOR',contractorScope:'Подрядчик А',label:'А'},{contractor:'Подрядчик Б',emails:'a@b.ru'})}catch(e){d2=/другого/i.test(e.message)}
+return d1&&d2});
+add('93 Notifications учитывает московское расписание (20:00 и Пн 10:30)',()=>{
+const m=Notifications.mskParts_(new Date('2026-12-28T07:20:00Z')); // Пн 10:20 МСК
+const mon=Notifications.lastMonday_(m.dateStr);
+return m.hhmm==='10:20'&&m.isoDow===1&&mon==='28.12.2026'});
+add('94 Notifications: глобальное отключение и экранирование шаблонов',()=>{
+const props=PropertiesService.getScriptProperties(),prev=props.getProperty(NOTIF_SETTINGS_PROP_);
+try{
+  const rendered=Notifications.renderTemplate_('Привет, {contractor}! Отчёт {date}',{contractor:'<script>x</script>'},true);
+  if(rendered.indexOf('<script>')>=0||rendered.indexOf('&lt;script&gt;')<0)return false;
+  props.setProperty(NOTIF_SETTINGS_PROP_,JSON.stringify({dailyEnabled:false,weeklyEnabled:false}));
+  const rd=Notifications.runDailyDeadline(true,'TEST');
+  const rw=Notifications.runWeeklyDeadline(true,'TEST');
+  return rd.disabledByDev===true&&rw.disabledByDev===true;
+}finally{
+  if(prev===null)props.deleteProperty(NOTIF_SETTINGS_PROP_);else props.setProperty(NOTIF_SETTINGS_PROP_,prev);
+}});
+add('95 saveUi_ поддерживает длинные заголовки (до 1200 симв.) и отклоняет пустой ключ',()=>{
+let emptyErr=false;
+try{saveUi_(A('DEV_ROOT'),{from:'',to:'Тест'})}catch(e){emptyErr=true}
+return emptyErr&&saveUi_.toString().indexOf('1200')>=0&&saveNote_.toString().indexOf('600')>=0});
+add('96 Auth.need пропускает DEV_ROOT и Report.conclusion/updateWeekly сбрасывают кэш',()=>{
+let ok=true;
+try{Auth.need({valid:true,role:'DEV_ROOT',permissions:{}},'can_edit_finance')}catch(e){ok=false}
+return ok&&Report.conclusion.toString().indexOf('bumpData_()')>=0&&Report.updateWeekly.toString().indexOf('bumpData_()')>=0});
+add('97 Полный контроль DEV_ROOT: дайджест, триггеры МСК, очистка и защита ролей',()=>{
+const props=PropertiesService.getScriptProperties(),prevSet=props.getProperty(NOTIF_SETTINGS_PROP_),prevDigEn=props.getProperty('DIGEST_ENABLED'),prevDigEm=props.getProperty('DIGEST_EMAILS');
+try{
+  let badEmailErr=false,nonDevW=false,nonDevL=false,nonDevT=false;
+  try{Notifications.saveSettings(A('DEV_ROOT'),{digestEmails:'not-an-email'})}catch(e){badEmailErr=true}
+  const saved=Notifications.saveSettings(A('DEV_ROOT'),{digestEnabled:true,digestEmails:'lead@example.com, chief@example.com'});
+  const digOk=saved.settings.digestEnabled===true&&saved.settings.digestEmails==='lead@example.com, chief@example.com';
+  const tr=installManagedTriggersQuiet_();
+  try{Purge.weeklyRow(A('CONTRACTOR'),{rowNumber:2})}catch(e){nonDevW=true}
+  try{Notifications.purgeLogs(A('DIRECTOR'),{mode:'all'})}catch(e){nonDevL=true}
+  try{apiDispatch({action:'adminInstallTriggers',token:'non_dev_tok'});}catch(e){}
+  nonDevT=apiDispatch.toString().indexOf("case 'adminInstallTriggers':devOnly_(a)")>=0&&apiDispatch.toString().indexOf("case 'adminFlushCache':devOnly_(a)")>=0;
+  return badEmailErr&&digOk&&tr&&tr.ok===true&&tr.installed===7&&nonDevW&&nonDevL&&nonDevT;
+}finally{
+  if(prevSet===null)props.deleteProperty(NOTIF_SETTINGS_PROP_);else props.setProperty(NOTIF_SETTINGS_PROP_,prevSet);
+  if(prevDigEn===null)props.deleteProperty('DIGEST_ENABLED');else props.setProperty('DIGEST_ENABLED',prevDigEn);
+  if(prevDigEm===null)props.deleteProperty('DIGEST_EMAILS');else props.setProperty('DIGEST_EMAILS',prevDigEm);
+}});
 const passed=cases.filter(c=>c.ok).length,
 report={time:now_(),total:cases.length,passed:passed,failed:cases.length-passed,cases:cases};
 try{const sh=DAL.sheet(CONFIG.SHEETS.TEST,['Проверка','Результат','Детали','Время']);sh.clear();

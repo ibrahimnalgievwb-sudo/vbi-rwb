@@ -49,9 +49,12 @@
   var fabDot = document.getElementById('fabDot');
   var actWhatsNew = document.getElementById('actWhatsNew');
   var actCheckUpd = document.getElementById('actCheckUpd');
+  var actPrint = document.getElementById('actPrint');
+  var actShare = document.getElementById('actShare');
   var actFull = document.getElementById('actFull');
   var actTheme = document.getElementById('actTheme');
   var actInstall = document.getElementById('actInstall');
+  var wrapToast = document.getElementById('wrapToast');
   var themeMeta = document.getElementById('themeMeta');
   var iosInstallModal = document.getElementById('iosInstallModal');
   var iosInstallClose = document.getElementById('iosInstallClose');
@@ -78,6 +81,38 @@
   var latestRelease = null;
   var pendingReload = false;
   var updateCheckBusy = false;
+  var toastTimer = null;
+
+  function showToast(text) {
+    if (!wrapToast || !text) return;
+    wrapToast.textContent = String(text);
+    wrapToast.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      wrapToast.hidden = true;
+    }, 2400);
+  }
+
+  function shareCleanUrl() {
+    var cleanUrl = window.location.origin + window.location.pathname;
+    if (navigator.share) {
+      navigator.share({
+        title: 'ВБИ — RWB',
+        text: 'Портал контроля выполнения работ, ВОР и КС-2',
+        url: cleanUrl
+      }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cleanUrl).then(function () {
+        showToast('Чистая ссылка скопирована (без токена)');
+      }).catch(function () {
+        showToast('Скопируйте адрес сайта из строки браузера');
+      });
+      return;
+    }
+    showToast('Скопируйте адрес сайта из строки браузера');
+  }
 
   if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) {
     actFull.hidden = true;
@@ -172,17 +207,17 @@
     var data = release || latestRelease;
     if (!whatsNewModal || !data) return;
 
-    var verStr = data.version ? 'v' + String(data.version) : 'Обновление';
+    var verStr = data.version ? 'v' + String(data.version).slice(0, 20) : 'Обновление';
     whatsNewVer.textContent = verStr;
-    whatsNewDate.textContent = data.date ? String(data.date) : '';
-    whatsNewTitle.textContent = data.title ? String(data.title) : 'Обновление ВБИ — RWB';
-    whatsNewSummary.textContent = data.summary ? String(data.summary) : '';
+    whatsNewDate.textContent = data.date ? String(data.date).slice(0, 24) : '';
+    whatsNewTitle.textContent = data.title ? String(data.title).slice(0, 80) : 'Обновление ВБИ — RWB';
+    whatsNewSummary.textContent = data.summary ? String(data.summary).slice(0, 240) : '';
     whatsNewSummary.hidden = !whatsNewSummary.textContent;
 
     clearNode(whatsNewBody);
-    var updatedSec = renderReleaseSection('Обновлено', data.updated, false);
+    var updatedSec = renderReleaseSection('Обновлено', Array.isArray(data.updated) ? data.updated.slice(0, 16) : [], false);
     if (updatedSec) whatsNewBody.appendChild(updatedSec);
-    var fixedSec = renderReleaseSection('Исправлено', data.fixed, true);
+    var fixedSec = renderReleaseSection('Исправлено', Array.isArray(data.fixed) ? data.fixed.slice(0, 16) : [], true);
     if (fixedSec) whatsNewBody.appendChild(fixedSec);
 
     whatsNewModal.hidden = false;
@@ -247,26 +282,22 @@
           if (ver && seen !== ver && (!iosInstallModal || iosInstallModal.hidden)) {
             openWhatsNewModal(data);
           }
-          if (manual && actCheckUpd) {
-            actCheckUpd.textContent = 'Установлена последняя версия';
-            setTimeout(function () {
-              if (actCheckUpd) actCheckUpd.textContent = 'Проверить обновления';
-            }, 2200);
+          if (manual) {
+            showToast('Установлена последняя версия' + (ver ? ' (v' + ver + ')' : ''));
+            if (actCheckUpd) actCheckUpd.textContent = 'Проверить обновления';
           }
           return;
         }
 
         if (buildKey && buildKey !== initialBuildId) {
-          if (manual && actCheckUpd) actCheckUpd.textContent = 'Обновление…';
+          if (manual) showToast('Загрузка обновления…');
           triggerReloadForBuild(buildKey);
           return;
         }
 
-        if (manual && actCheckUpd) {
-          actCheckUpd.textContent = 'Установлена последняя версия';
-          setTimeout(function () {
-            if (actCheckUpd) actCheckUpd.textContent = 'Проверить обновления';
-          }, 2200);
+        if (manual) {
+          showToast('Установлена последняя версия' + (ver ? ' (v' + ver + ')' : ''));
+          if (actCheckUpd) actCheckUpd.textContent = 'Проверить обновления';
         }
       })
       .catch(function () {
@@ -617,7 +648,7 @@
 
     var f = document.createElement('iframe');
     f.setAttribute('title', 'ВБИ — RWB Enterprise');
-    f.setAttribute('allow', 'camera *; clipboard-write *; fullscreen *');
+    f.setAttribute('allow', 'camera *; microphone *; clipboard-write *; fullscreen *');
     f.setAttribute('referrerpolicy', 'no-referrer');
     f.setAttribute(
       'sandbox',
@@ -909,9 +940,29 @@
   }
   if (actCheckUpd) {
     actCheckUpd.addEventListener('click', function () {
+      setFabOpen(false);
       checkForUpdates(true);
     });
   }
+  if (actPrint) {
+    actPrint.addEventListener('click', function () {
+      setFabOpen(false);
+      if (currentFrame) sendCmd('print');
+      else { try { window.print(); } catch (e) {} }
+    });
+  }
+  if (actShare) {
+    actShare.addEventListener('click', function () {
+      setFabOpen(false);
+      shareCleanUrl();
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'p' && currentFrame) {
+      e.preventDefault();
+      sendCmd('print');
+    }
+  });
   document.getElementById('actRefresh').addEventListener('click', function () {
     setFabOpen(false);
     sendCmd('refresh');

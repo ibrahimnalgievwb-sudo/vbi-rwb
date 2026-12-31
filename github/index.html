@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="gas-deploy-id" content="">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'; upgrade-insecure-requests;">
 <meta name="theme-color" content="#FFFFFF" id="themeMeta">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -52,6 +52,8 @@
     <button type="button" class="btn item" id="actWhatsNew" role="menuitem">Что нового</button>
     <button type="button" class="btn item" id="actCheckUpd" role="menuitem">Проверить обновления</button>
     <button type="button" class="btn item" id="actRefresh" role="menuitem">Обновить данные</button>
+    <button type="button" class="btn item" id="actPrint" role="menuitem">Печать / PDF</button>
+    <button type="button" class="btn item" id="actShare" role="menuitem">Поделиться ссылкой</button>
     <button type="button" class="btn item" id="actReload" role="menuitem">Перезагрузить окно</button>
     <button type="button" class="btn item" id="actTheme" role="menuitem">Тёмная тема</button>
     <button type="button" class="btn item" id="actFull" role="menuitem">Полный экран</button>
@@ -72,7 +74,7 @@
         <img src="./apple-touch-icon.png" alt="ВБИ RWB" width="44" height="44" class="sheet-icon">
         <div>
           <div class="rel-meta">
-            <span class="rel-ver" id="whatsNewVer">v97.4</span>
+            <span class="rel-ver" id="whatsNewVer">v98.0</span>
             <span class="rel-date" id="whatsNewDate"></span>
           </div>
           <h2 id="whatsNewTitle">Обновление ВБИ — RWB</h2>
@@ -117,6 +119,7 @@
   </div>
 </div>
 
+<div class="wrap-toast" id="wrapToast" role="status" aria-live="polite" hidden></div>
 <script src="./app.js"></script>
 </body>
 </html>

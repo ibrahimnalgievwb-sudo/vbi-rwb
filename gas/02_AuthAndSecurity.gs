@@ -332,6 +332,7 @@ visit:function(a){try{lock_(function(){const sh=DAL.ss().getSheetByName(CONFIG.S
 const n=Number(sh.getRange(a.rowIndex,SC.TOK.VISITS).getValue())||0;
 sh.getRange(a.rowIndex,SC.TOK.LAST,1,2).setValues([[now_(),n+1]]);Log.act(a,'LOGIN','')})}catch(e){}},
 need:function(a,p){if(!a||!a.valid)throw new Error('Доступ запрещён.');
+if(normRole_(a.role)==='DEV_ROOT')return;
 if(!a.permissions||!a.permissions[p])throw new Error('Недостаточно прав для операции.')},
 list:function(){const ss=DAL.ss(),T=SC.TOK,sh=ss.getSheetByName(CONFIG.SHEETS.TOKENS),users=[],logs=[],trail=[];
 if(sh&&sh.getLastRow()>=3){const mx=Math.max(sh.getLastColumn(),T.MAX);

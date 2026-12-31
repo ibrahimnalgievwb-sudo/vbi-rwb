@@ -11,7 +11,7 @@
    • Хэширование токенов (SHA-256) с плавной обратной совместимостью при миграции.
    • Стабильный contractId для привязки договоров, операций и форм ВОР.
    • Разделение 07_FinOps (операции) / 08_NotesAndUi (пометки и словарь UI) /
-     09_Notifications (дайджесты Telegram и Email через ScriptProperties).
+     09_Notifications (Email-дайджесты через ScriptProperties).
    • Материализованный лист «Агрегаты_ВОР» вместо открытия всех книг в запросе.
    • Безопасный setupTriggers (не сносит recoveryTick и чужие триггеры).
    • Исправлен deniedHtml_ (валидный HTML, без GET-утечки токена и XSS).
@@ -45,13 +45,16 @@ const CONFIG = {
     AUDIT: 'Журнал_аудита',
     DEV: 'Реестр_отклонений',
     PHOTO_IDX: 'Индекс_фото',
-    TEST: 'Самотест'
+    TEST: 'Самотест',
+    CTR_EMAILS: 'Контакты_подрядчиков',
+    NOTIF_LOG: 'Карта_уведомлений'
   },
   SYSTEM: [
     'Доступ_и_токены', 'Лог_посещений', 'Идемпотентность', 'Ссылки_подрядчиков',
     'ID договоров', 'Формы_ВОР', 'Журнал_аудита', 'Индекс_фото', 'Самотест',
     'Реестр_отклонений', 'Агрегаты_ВОР', 'Импорт_операций', 'Пометки_остаток',
-    'Интерфейс', 'Фотоотчеты_СМР_архив', 'Перенос_несопоставлено',
+    'Интерфейс', 'Контакты_подрядчиков', 'Карта_уведомлений',
+    'Фотоотчеты_СМР_архив', 'Перенос_несопоставлено',
     'Диагностика_Отчет', 'Диагностика_формул', 'Ремонт_фото_бэкап', 'Автоаудит'
   ],
   ROLES: {
@@ -103,7 +106,12 @@ const CONFIG = {
   TODAY_DATE_FG: '#ffffff',
   TOKEN_PREFIX: 'rwb_',
   TOKEN_HASH_PREFIX: 'sha256:',
-  TOKEN_SALT_KEY: 'RWB_TOKEN_SALT'
+  TOKEN_SALT_KEY: 'RWB_TOKEN_SALT',
+  DAILY_REMINDER_HOUR: 20,
+  DAILY_REMINDER_MIN: 0,
+  WEEKLY_REMINDER_DOW: 1,
+  WEEKLY_REMINDER_HOUR: 10,
+  WEEKLY_REMINDER_MIN: 30
 };
 
 const CONTRACT_FRAMEWORK = {
@@ -157,7 +165,9 @@ const SC = {
     ID: 1, DATE: 2, AT: 3, CTR: 4, CITY: 5, WORK: 6, DS: 7, LOC: 8, PEOPLE: 9, CREW: 10, EQ: 11, VOL: 12, UNIT: 13, DESC: 14,
     MOVE: 15, REASON: 16, PLAN: 17, ISSUE: 18, IPLAN: 19, DOCS: 20, PHOTO: 21, AUTHOR: 22, ROLE: 23, ROW: 24, MAX: 24
   },
-  OPS: { ID: 1, CTR: 2, OBJ: 3, WORK: 4, TYPE: 5, DATE: 6, AMOUNT: 7, NOTE: 8, AUTHOR: 9, DELETED: 10, CID: 11, STATUS: 12, MAX: 12 }
+  OPS: { ID: 1, CTR: 2, OBJ: 3, WORK: 4, TYPE: 5, DATE: 6, AMOUNT: 7, NOTE: 8, AUTHOR: 9, DELETED: 10, CID: 11, STATUS: 12, MAX: 12 },
+  EMAIL: { CTR: 1, EMAILS: 2, BACKUP: 3, ENABLED: 4, UPDATED_AT: 5, UPDATED_BY: 6, ROLE: 7, MAX: 7 },
+  NLOG: { AT: 1, KIND: 2, CTR: 3, EMAIL: 4, STATUS: 5, KEY: 6, DETAILS: 7, SOURCE: 8, MAX: 8 }
 };
 
 const PERM_KEYS = [
@@ -200,6 +210,14 @@ function publicConfig_() {
     staleDays: CONFIG.STALE,
     photoMax: CONFIG.PHOTO_MAX,
     photoBytes: CONFIG.PHOTO_BYTES,
-    proxyBytes: CONFIG.PROXY_BYTES
+    proxyBytes: CONFIG.PROXY_BYTES,
+    reminderSchedule: {
+      tz: 'Europe/Moscow',
+      dailyHour: CONFIG.DAILY_REMINDER_HOUR,
+      dailyMin: CONFIG.DAILY_REMINDER_MIN,
+      weeklyDow: CONFIG.WEEKLY_REMINDER_DOW,
+      weeklyHour: CONFIG.WEEKLY_REMINDER_HOUR,
+      weeklyMin: CONFIG.WEEKLY_REMINDER_MIN
+    }
   };
 }

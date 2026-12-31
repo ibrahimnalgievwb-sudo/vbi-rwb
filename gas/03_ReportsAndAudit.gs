@@ -971,7 +971,7 @@ throw new Error('Нет права записывать вывод по этой
 const text=clean_(p.conclusion||'',1000),before=sh.getRange(r,R.CONC).getDisplayValue();
 const res=DAL.write(sh,r,{[R.CONC]:text});
 if(ctr)syncConc_(ctr,sh.getRange(r,R.CITY).getDisplayValue().trim(),sh.getRange(r,R.WORK).getDisplayValue().trim(),text);
-SpreadsheetApp.flush();Audit.log(a,'Общий вывод',r,'текст',before,text);
+SpreadsheetApp.flush();if(res.written>0)bumpData_();Audit.log(a,'Общий вывод',r,'текст',before,text);
 return{success:true,written:res.written,message:res.written?'Вывод записан':'Текст уже актуален'}})},
 /* ПРАВКА СТАРОГО ОТЧЁТА: права, поиск строки, каноническое слияние, факт записи */
 updateRow:function(a,p){
@@ -1065,7 +1065,7 @@ const spec={periodFrom:{col:W.FROM,kind:'date'},periodTo:{col:W.TO,kind:'date'},
 objectContract:{col:W.OBJ,kind:'text'},summary:{col:W.SUM,kind:'text'},plan:{col:W.PLAN,kind:'text'},
 risks:{col:W.RISK,kind:'text'},links:{col:W.LINKS,kind:'text'}};
 const m=merge_(sh,row,spec,p,privileged_(a)),res=DAL.write(sh,row,m.updates);
-SpreadsheetApp.flush();Audit.log(a,'Недельный отчёт',row,'изменено полей','',String(res.written));
+SpreadsheetApp.flush();if(res.written>0)bumpData_();Audit.log(a,'Недельный отчёт',row,'изменено полей','',String(res.written));
 return{rowNumber:row,applied:res.written,written:res.written,skipped:res.skipped,conflicts:m.conflicts,
 message:res.written?'Записано полей: '+res.written:'Значения уже актуальны'}})}};
 function syncConc_(ctr,city,work,text){const sh=DAL.ss().getSheetByName(CONFIG.SHEETS.SUMMARY);

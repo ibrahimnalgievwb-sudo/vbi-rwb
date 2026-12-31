@@ -25,7 +25,7 @@ function saveNote_(a, p) {
     const sh = DAL.sheet(CONFIG.SHEETS.NOTES, ['Подрядчик', 'Объект|Вид работ', 'Текст', 'Изменено']);
     const ctr = clean_(p.ctr, 200);
     const ds = clean_(p.obj, 200) + '|' + clean_(p.work, 200);
-    const text = clean_(p.text || '', 300);
+    const text = clean_(p.text || '', 600);
     if (!ctr) throw new Error('Не указан подрядчик.');
     const rows = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 2).getDisplayValues() : [];
     const i = rows.findIndex(r => norm_(r[0]) === norm_(ctr) && norm_(r[1]) === norm_(ds));
@@ -64,7 +64,7 @@ function saveUi_(a, p) {
       Audit.log(a, 'Интерфейс', 0, 'сброс', '', '');
       return { map: {} };
     }
-    const from = clean_(p.from || '', 300), to = clean_(p.to || '', 300);
+    const from = clean_(p.from || '', 300), to = clean_(p.to || '', 1200);
     if (!from) throw new Error('Не выбрана надпись.');
     const rows = last > 1 ? sh.getRange(2, 1, last - 1, 2).getDisplayValues() : [];
     const i = rows.findIndex(r => r[0] === from);

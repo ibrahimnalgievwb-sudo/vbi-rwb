@@ -58,7 +58,7 @@ jobs:
           rm -rf _pages && mkdir -p _pages
           SRC="."
           if [ -d github ] && [ -f github/index.html ]; then SRC="github"; fi
-          for f in index.html app.js styles.css sw.js manifest.webmanifest icon.svg icon-maskable.svg apple-touch-icon.png icon-192.png icon-512.png icon-maskable-512.png favicon-32.png; do
+          for f in index.html app.js styles.css sw.js manifest.webmanifest version.json icon.svg icon-maskable.svg apple-touch-icon.png icon-192.png icon-512.png icon-maskable-512.png favicon-32.png; do
             if [ -f "$SRC/$f" ]; then cp "$SRC/$f" "_pages/$f"; fi
           done
           if [ -f _pages/sw.js ]; then
@@ -69,6 +69,17 @@ jobs:
               const out = s.replace(/var CACHE_NAME = '[^']+';/, \"var CACHE_NAME = 'vbi-rwb-shell-\" + sha + \"';\");
               fs.writeFileSync('_pages/sw.js', out, 'utf8');
               console.log('Auto cache version:', 'vbi-rwb-shell-' + sha);
+            "
+          fi
+          if [ -f _pages/version.json ]; then
+            node -e "
+              const fs = require('fs');
+              const sha = (process.env.GITHUB_SHA || 'dev').slice(0, 7);
+              const v = JSON.parse(fs.readFileSync('_pages/version.json', 'utf8'));
+              v.build = sha;
+              v.updatedAt = new Date().toISOString();
+              fs.writeFileSync('_pages/version.json', JSON.stringify(v, null, 2), 'utf8');
+              console.log('Stamped version.json build:', v.version + '@' + sha);
             "
           fi
           ls -la _pages

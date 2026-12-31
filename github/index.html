@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark">
+<html lang="ru" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="gas-deploy-id" content="">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none';">
-<meta name="theme-color" content="#2A0B31" id="themeMeta">
+<meta name="theme-color" content="#FFFFFF" id="themeMeta">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ВБИ RWB">
 <title>ВБИ — RWB</title>
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
@@ -49,17 +49,41 @@
       </div>
       <div class="fab-sub" id="fabSubTxt">ВБИ — RWB Enterprise</div>
     </div>
+    <button type="button" class="btn item" id="actWhatsNew" role="menuitem">Что нового</button>
+    <button type="button" class="btn item" id="actCheckUpd" role="menuitem">Проверить обновления</button>
     <button type="button" class="btn item" id="actRefresh" role="menuitem">Обновить данные</button>
     <button type="button" class="btn item" id="actReload" role="menuitem">Перезагрузить окно</button>
-    <button type="button" class="btn item" id="actTheme" role="menuitem">Светлая тема</button>
+    <button type="button" class="btn item" id="actTheme" role="menuitem">Тёмная тема</button>
     <button type="button" class="btn item" id="actFull" role="menuitem">Полный экран</button>
     <button type="button" class="btn item accent-item" id="actInstall" role="menuitem" hidden>Установить на экран «Домой»</button>
     <button type="button" class="btn item danger" id="logoutBtn" role="menuitem">Выйти / сменить токен</button>
   </div>
   <button type="button" class="fab-toggle" id="fabToggle" aria-expanded="false" aria-controls="fabMenu" aria-label="Меню портала">
     <span class="dot" id="fabDot" aria-hidden="true"></span>
-    <span id="fabLabel">Меню</span>
+    <span class="fab-label" id="fabLabel">Меню</span>
   </button>
+</div>
+
+<div class="sheet-scrim" id="whatsNewModal" hidden role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
+  <div class="sheet sheet-release">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="sheet-brand">
+        <img src="./apple-touch-icon.png" alt="ВБИ RWB" width="44" height="44" class="sheet-icon">
+        <div>
+          <div class="rel-meta">
+            <span class="rel-ver" id="whatsNewVer">v97.4</span>
+            <span class="rel-date" id="whatsNewDate"></span>
+          </div>
+          <h2 id="whatsNewTitle">Обновление ВБИ — RWB</h2>
+        </div>
+      </div>
+      <button type="button" class="sheet-close" id="whatsNewClose" aria-label="Закрыть">&times;</button>
+    </div>
+    <p class="rel-summary" id="whatsNewSummary"></p>
+    <div class="rel-body" id="whatsNewBody"></div>
+    <button type="button" class="btn pri" id="whatsNewDone">Понятно</button>
+  </div>
 </div>
 
 <div class="sheet-scrim" id="iosInstallModal" hidden role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">

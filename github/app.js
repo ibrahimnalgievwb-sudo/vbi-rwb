@@ -3,6 +3,9 @@
 
   var TOKEN_KEY = 'vbi_rwb_token';
   var THEME_KEY = 'vbi_rwb_theme';
+  var SEEN_VERSION_KEY = 'vbi_rwb_seen_version';
+  var RELOADED_BUILD_KEY = 'vbi_rwb_reloaded_build';
+  var UPDATE_CHECK_INTERVAL_MS = 10 * 60 * 1000;
   var SAFE_QUERY_PARAMS = {
     tab: 1,
     view: 1,
@@ -44,6 +47,8 @@
   var fabSubTxt = document.getElementById('fabSubTxt');
   var fabBadge = document.getElementById('fabBadge');
   var fabDot = document.getElementById('fabDot');
+  var actWhatsNew = document.getElementById('actWhatsNew');
+  var actCheckUpd = document.getElementById('actCheckUpd');
   var actFull = document.getElementById('actFull');
   var actTheme = document.getElementById('actTheme');
   var actInstall = document.getElementById('actInstall');
@@ -51,6 +56,14 @@
   var iosInstallModal = document.getElementById('iosInstallModal');
   var iosInstallClose = document.getElementById('iosInstallClose');
   var iosInstallDone = document.getElementById('iosInstallDone');
+  var whatsNewModal = document.getElementById('whatsNewModal');
+  var whatsNewVer = document.getElementById('whatsNewVer');
+  var whatsNewDate = document.getElementById('whatsNewDate');
+  var whatsNewTitle = document.getElementById('whatsNewTitle');
+  var whatsNewSummary = document.getElementById('whatsNewSummary');
+  var whatsNewBody = document.getElementById('whatsNewBody');
+  var whatsNewClose = document.getElementById('whatsNewClose');
+  var whatsNewDone = document.getElementById('whatsNewDone');
 
   var memoryToken = '';
   var currentToken = '';
@@ -60,10 +73,32 @@
   var lastStateTs = 0;
   var deferredInstallPrompt = null;
   var loginInstallBtn = null;
+  var swRegistration = null;
+  var initialBuildId = '';
+  var latestRelease = null;
+  var pendingReload = false;
+  var updateCheckBusy = false;
 
   if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) {
     actFull.hidden = true;
   }
+
+  function storageGet(area, k) {
+    try { return area.getItem(k); } catch (e) { return null; }
+  }
+  function storageSet(area, k, v) {
+    try { area.setItem(k, v); return true; } catch (e) { return false; }
+  }
+  function storageDel(area, k) {
+    try { area.removeItem(k); } catch (e) {}
+  }
+
+  function lsGet(k) { return storageGet(window.localStorage, k); }
+  function lsSet(k, v) { return storageSet(window.localStorage, k, v); }
+  function lsDel(k) { storageDel(window.localStorage, k); }
+  function ssGet(k) { return storageGet(window.sessionStorage, k); }
+  function ssSet(k, v) { return storageSet(window.sessionStorage, k, v); }
+  function ssDel(k) { storageDel(window.sessionStorage, k); }
 
   function isStandalone() {
     if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
@@ -102,6 +137,148 @@
     iosInstallModal.hidden = true;
   }
 
+  function clearNode(node) {
+    while (node && node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function renderReleaseSection(title, items, isFix) {
+    if (!Array.isArray(items) || !items.length) return null;
+    var sec = document.createElement('div');
+    var heading = document.createElement('div');
+    heading.className = 'rel-section-title';
+    heading.textContent = title;
+    var list = document.createElement('ul');
+    list.className = 'rel-list';
+    for (var i = 0; i < items.length; i++) {
+      var text = String(items[i] || '').trim();
+      if (!text) continue;
+      var li = document.createElement('li');
+      var dot = document.createElement('span');
+      dot.className = isFix ? 'rel-bullet fix' : 'rel-bullet';
+      dot.setAttribute('aria-hidden', 'true');
+      var span = document.createElement('span');
+      span.textContent = text;
+      li.appendChild(dot);
+      li.appendChild(span);
+      list.appendChild(li);
+    }
+    if (!list.childNodes.length) return null;
+    sec.appendChild(heading);
+    sec.appendChild(list);
+    return sec;
+  }
+
+  function openWhatsNewModal(release) {
+    var data = release || latestRelease;
+    if (!whatsNewModal || !data) return;
+
+    var verStr = data.version ? 'v' + String(data.version) : 'Обновление';
+    whatsNewVer.textContent = verStr;
+    whatsNewDate.textContent = data.date ? String(data.date) : '';
+    whatsNewTitle.textContent = data.title ? String(data.title) : 'Обновление ВБИ — RWB';
+    whatsNewSummary.textContent = data.summary ? String(data.summary) : '';
+    whatsNewSummary.hidden = !whatsNewSummary.textContent;
+
+    clearNode(whatsNewBody);
+    var updatedSec = renderReleaseSection('Обновлено', data.updated, false);
+    if (updatedSec) whatsNewBody.appendChild(updatedSec);
+    var fixedSec = renderReleaseSection('Исправлено', data.fixed, true);
+    if (fixedSec) whatsNewBody.appendChild(fixedSec);
+
+    whatsNewModal.hidden = false;
+    if (whatsNewDone) {
+      try { whatsNewDone.focus(); } catch (e) {}
+    }
+  }
+
+  function closeWhatsNewModal() {
+    if (!whatsNewModal) return;
+    whatsNewModal.hidden = true;
+    if (latestRelease && latestRelease.version) {
+      lsSet(SEEN_VERSION_KEY, String(latestRelease.version));
+    }
+  }
+
+  function triggerReloadForBuild(buildKey) {
+    if (pendingReload) return;
+    if (buildKey && ssGet(RELOADED_BUILD_KEY) === buildKey) return;
+    pendingReload = true;
+    if (buildKey) ssSet(RELOADED_BUILD_KEY, buildKey);
+    if (swRegistration && swRegistration.waiting) {
+      try { swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+    }
+    setTimeout(function () {
+      window.location.reload();
+    }, 180);
+  }
+
+  function checkForUpdates(manual) {
+    if (updateCheckBusy || navigator.onLine === false) {
+      if (manual && actCheckUpd) actCheckUpd.textContent = 'Нет сети';
+      return;
+    }
+    updateCheckBusy = true;
+    if (manual && actCheckUpd) actCheckUpd.textContent = 'Проверка…';
+
+    if (swRegistration && typeof swRegistration.update === 'function') {
+      try { swRegistration.update().catch(function () {}); } catch (e) {}
+    }
+
+    fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) {
+        if (!res || !res.ok) return null;
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data || typeof data !== 'object') return;
+        latestRelease = data;
+        var ver = String(data.version || '').trim();
+        var build = String(data.build || ver).trim();
+        var buildKey = ver + '@' + build;
+
+        if (actWhatsNew && ver) {
+          actWhatsNew.textContent = 'Что нового (v' + ver + ')';
+        }
+
+        if (!initialBuildId) {
+          initialBuildId = buildKey;
+          ssSet(RELOADED_BUILD_KEY, buildKey);
+          var seen = String(lsGet(SEEN_VERSION_KEY) || '').trim();
+          if (ver && seen !== ver && (!iosInstallModal || iosInstallModal.hidden)) {
+            openWhatsNewModal(data);
+          }
+          if (manual && actCheckUpd) {
+            actCheckUpd.textContent = 'Установлена последняя версия';
+            setTimeout(function () {
+              if (actCheckUpd) actCheckUpd.textContent = 'Проверить обновления';
+            }, 2200);
+          }
+          return;
+        }
+
+        if (buildKey && buildKey !== initialBuildId) {
+          if (manual && actCheckUpd) actCheckUpd.textContent = 'Обновление…';
+          triggerReloadForBuild(buildKey);
+          return;
+        }
+
+        if (manual && actCheckUpd) {
+          actCheckUpd.textContent = 'Установлена последняя версия';
+          setTimeout(function () {
+            if (actCheckUpd) actCheckUpd.textContent = 'Проверить обновления';
+          }, 2200);
+        }
+      })
+      .catch(function () {
+        if (manual && actCheckUpd) {
+          actCheckUpd.textContent = 'Проверить обновления';
+        }
+      })
+      .then(function () {
+        updateCheckBusy = false;
+      });
+  }
+
   function triggerInstall() {
     setFabOpen(false);
     if (deferredInstallPrompt) {
@@ -125,23 +302,6 @@
     }
   }
 
-  function storageGet(area, k) {
-    try { return area.getItem(k); } catch (e) { return null; }
-  }
-  function storageSet(area, k, v) {
-    try { area.setItem(k, v); return true; } catch (e) { return false; }
-  }
-  function storageDel(area, k) {
-    try { area.removeItem(k); } catch (e) {}
-  }
-
-  function lsGet(k) { return storageGet(window.localStorage, k); }
-  function lsSet(k, v) { return storageSet(window.localStorage, k, v); }
-  function lsDel(k) { storageDel(window.localStorage, k); }
-  function ssGet(k) { return storageGet(window.sessionStorage, k); }
-  function ssSet(k, v) { return storageSet(window.sessionStorage, k, v); }
-  function ssDel(k) { storageDel(window.sessionStorage, k); }
-
   function genChannel() {
     var arr = new Uint8Array(16);
     if (window.crypto && window.crypto.getRandomValues) {
@@ -161,16 +321,16 @@
     if (q === 'light' || q === 'dark') return q;
     var saved = lsGet(THEME_KEY);
     if (saved === 'light' || saved === 'dark') return saved;
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-      return 'light';
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
     }
-    return 'dark';
+    return 'light';
   }
 
   function applyTheme(theme, notifyFrame) {
-    var t = theme === 'light' ? 'light' : 'dark';
+    var t = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', t);
-    themeMeta.setAttribute('content', t === 'light' ? '#F5F2F8' : '#2A0B31');
+    themeMeta.setAttribute('content', t === 'dark' ? '#1A0E20' : '#FFFFFF');
     actTheme.textContent = t === 'light' ? 'Тёмная тема' : 'Светлая тема';
     lsSet(THEME_KEY, t);
     if (notifyFrame) sendCmd('theme', t);
@@ -301,10 +461,6 @@
     splash.classList.add('hide');
   }
 
-  function clearNode(node) {
-    while (node.firstChild) node.removeChild(node.firstChild);
-  }
-
   function unmountFrame() {
     clearLoadTimer();
     if (currentFrame) {
@@ -315,6 +471,7 @@
       currentFrame = null;
     }
     sessionChannel = '';
+    stage.classList.remove('has-frame');
     clearNode(stage);
   }
 
@@ -401,7 +558,7 @@
       }
     });
     if (!u.searchParams.has('theme')) {
-      u.searchParams.set('theme', document.documentElement.getAttribute('data-theme') || 'dark');
+      u.searchParams.set('theme', document.documentElement.getAttribute('data-theme') || 'light');
     }
     u.searchParams.set('ch', ch);
     u.searchParams.set('token', token);
@@ -471,7 +628,7 @@
       hideSplash();
       setTimeout(function () {
         sendCmd('ping');
-        sendCmd('theme', document.documentElement.getAttribute('data-theme') || 'dark');
+        sendCmd('theme', document.documentElement.getAttribute('data-theme') || 'light');
       }, 450);
     };
     f.onerror = function () {
@@ -495,6 +652,7 @@
 
     sessionChannel = ch;
     currentFrame = f;
+    stage.classList.add('has-frame');
     f.src = targetUrl;
     stage.appendChild(f);
     fabWrap.classList.add('on');
@@ -720,10 +878,19 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      if (iosInstallModal && !iosInstallModal.hidden) closeIosInstallModal();
+      if (whatsNewModal && !whatsNewModal.hidden) closeWhatsNewModal();
+      else if (iosInstallModal && !iosInstallModal.hidden) closeIosInstallModal();
       else if (fabMenu.classList.contains('open')) setFabOpen(false);
     }
   });
+
+  if (whatsNewModal) {
+    whatsNewModal.addEventListener('click', function (e) {
+      if (e.target === whatsNewModal) closeWhatsNewModal();
+    });
+  }
+  if (whatsNewClose) whatsNewClose.addEventListener('click', closeWhatsNewModal);
+  if (whatsNewDone) whatsNewDone.addEventListener('click', closeWhatsNewModal);
 
   if (iosInstallModal) {
     iosInstallModal.addEventListener('click', function (e) {
@@ -733,6 +900,18 @@
   if (iosInstallClose) iosInstallClose.addEventListener('click', closeIosInstallModal);
   if (iosInstallDone) iosInstallDone.addEventListener('click', closeIosInstallModal);
 
+  if (actWhatsNew) {
+    actWhatsNew.addEventListener('click', function () {
+      setFabOpen(false);
+      if (latestRelease) openWhatsNewModal(latestRelease);
+      else checkForUpdates(true);
+    });
+  }
+  if (actCheckUpd) {
+    actCheckUpd.addEventListener('click', function () {
+      checkForUpdates(true);
+    });
+  }
   document.getElementById('actRefresh').addEventListener('click', function () {
     setFabOpen(false);
     sendCmd('refresh');
@@ -787,13 +966,38 @@
 
   window.addEventListener('online', function () {
     updateOnlineState();
+    checkForUpdates(false);
     if (currentToken && !currentFrame) mount(currentToken);
   });
   window.addEventListener('offline', updateOnlineState);
 
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') {
+      checkForUpdates(false);
+    }
+  });
+
   if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController) {
+        hadController = true;
+        return;
+      }
+      if (!pendingReload && initialBuildId) {
+        checkForUpdates(false);
+      }
+    });
+
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+        .then(function (reg) {
+          swRegistration = reg;
+          if (reg && typeof reg.update === 'function') {
+            reg.update().catch(function () {});
+          }
+        })
+        .catch(function () {});
     });
   }
 
@@ -803,4 +1007,8 @@
   var activeToken = resolveAndHideToken();
   if (activeToken) mount(activeToken);
   else showLogin('');
+  checkForUpdates(false);
+  setInterval(function () {
+    if (document.visibilityState === 'visible') checkForUpdates(false);
+  }, UPDATE_CHECK_INTERVAL_MS);
 })();

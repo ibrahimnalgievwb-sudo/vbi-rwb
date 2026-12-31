@@ -4,14 +4,20 @@
  */
 'use strict';
 
-var CACHE_NAME = 'vbi-rwb-shell-v97-2';
+var CACHE_NAME = 'vbi-rwb-shell-v97-3';
 var SHELL_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.webmanifest',
-  './icon.svg'
+  './icon.svg',
+  './icon-maskable.svg',
+  './apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './favicon-32.png'
 ];
 
 self.addEventListener('install', function(event) {

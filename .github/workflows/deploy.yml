@@ -58,9 +58,19 @@ jobs:
           rm -rf _pages && mkdir -p _pages
           SRC="."
           if [ -d github ] && [ -f github/index.html ]; then SRC="github"; fi
-          for f in index.html app.js styles.css sw.js manifest.webmanifest icon.svg; do
+          for f in index.html app.js styles.css sw.js manifest.webmanifest icon.svg icon-maskable.svg apple-touch-icon.png icon-192.png icon-512.png icon-maskable-512.png favicon-32.png; do
             if [ -f "$SRC/$f" ]; then cp "$SRC/$f" "_pages/$f"; fi
           done
+          if [ -f _pages/sw.js ]; then
+            node -e "
+              const fs = require('fs');
+              const sha = (process.env.GITHUB_SHA || 'dev').slice(0, 7);
+              const s = fs.readFileSync('_pages/sw.js', 'utf8');
+              const out = s.replace(/var CACHE_NAME = '[^']+';/, \"var CACHE_NAME = 'vbi-rwb-shell-\" + sha + \"';\");
+              fs.writeFileSync('_pages/sw.js', out, 'utf8');
+              console.log('Auto cache version:', 'vbi-rwb-shell-' + sha);
+            "
+          fi
           ls -la _pages
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -85,12 +95,32 @@ jobs:
           CLASP_RC: ${{ secrets.CLASP_RC }}
           GAS_SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
         run: |
-          if [ -z "$CLASP_RC" ] || [ -z "$GAS_SCRIPT_ID" ]; then
-            echo "ERROR: задайте секреты CLASP_RC и GAS_SCRIPT_ID в Settings → Secrets → Actions"
-            exit 1
-          fi
-          printf '%s' "$CLASP_RC" > ~/.clasprc.json
-          printf '{"scriptId":"%s","rootDir":"./gas"}\n' "$GAS_SCRIPT_ID" > .clasp.json
+          node -e "
+            const fs = require('fs'), os = require('os'), path = require('path');
+            const raw = (process.env.CLASP_RC || '').replace(/^\uFEFF/, '').trim();
+            const scriptId = (process.env.GAS_SCRIPT_ID || '').trim();
+            if (!raw || !scriptId) {
+              console.error('ERROR: задайте секреты CLASP_RC и GAS_SCRIPT_ID в Settings → Secrets → Actions');
+              process.exit(1);
+            }
+            let obj;
+            try {
+              obj = JSON.parse(raw);
+            } catch (e) {
+              console.error('ERROR: CLASP_RC не является валидным JSON (' + e.message + '). Перескопируйте содержимое файла .clasprc.json целиком (от { до }).');
+              process.exit(1);
+            }
+            const keys = Object.keys(obj || {});
+            console.log('CLASP_RC JSON OK, keys:', keys.join(', '));
+            if (!obj.token && !obj.tokens) {
+              console.error('ERROR: в CLASP_RC нет поля token/tokens. Скопируйте файл ~/.clasprc.json, созданный clasp login.');
+              process.exit(1);
+            }
+            const rcPath = path.join(os.homedir(), '.clasprc.json');
+            fs.writeFileSync(rcPath, JSON.stringify(obj), { encoding: 'utf8', mode: 0o600 });
+            fs.writeFileSync('.clasp.json', JSON.stringify({ scriptId: scriptId, rootDir: './gas' }), 'utf8');
+            console.log('Wrote credentials to', rcPath, '(size:', fs.statSync(rcPath).size, 'bytes)');
+          "
       - name: Push & update existing Google Apps Script deployment
         env:
           GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}

@@ -46,7 +46,11 @@
   var fabDot = document.getElementById('fabDot');
   var actFull = document.getElementById('actFull');
   var actTheme = document.getElementById('actTheme');
+  var actInstall = document.getElementById('actInstall');
   var themeMeta = document.getElementById('themeMeta');
+  var iosInstallModal = document.getElementById('iosInstallModal');
+  var iosInstallClose = document.getElementById('iosInstallClose');
+  var iosInstallDone = document.getElementById('iosInstallDone');
 
   var memoryToken = '';
   var currentToken = '';
@@ -54,9 +58,71 @@
   var sessionChannel = '';
   var loadTimer = null;
   var lastStateTs = 0;
+  var deferredInstallPrompt = null;
+  var loginInstallBtn = null;
 
   if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) {
     actFull.hidden = true;
+  }
+
+  function isStandalone() {
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+    if (window.navigator && window.navigator.standalone === true) return true;
+    return false;
+  }
+
+  function isIosSafari() {
+    var ua = String(window.navigator.userAgent || '');
+    var isIos = /iPad|iPhone|iPod/i.test(ua) || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+    var isOtherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/i.test(ua);
+    return isIos && !isOtherBrowser;
+  }
+
+  function canOfferInstall() {
+    if (isStandalone()) return false;
+    return !!deferredInstallPrompt || isIosSafari();
+  }
+
+  function syncInstallUi() {
+    var show = canOfferInstall();
+    if (actInstall) actInstall.hidden = !show;
+    if (loginInstallBtn) loginInstallBtn.hidden = !show;
+  }
+
+  function openIosInstallModal() {
+    if (!iosInstallModal) return;
+    iosInstallModal.hidden = false;
+    if (iosInstallDone) {
+      try { iosInstallDone.focus(); } catch (e) {}
+    }
+  }
+
+  function closeIosInstallModal() {
+    if (!iosInstallModal) return;
+    iosInstallModal.hidden = true;
+  }
+
+  function triggerInstall() {
+    setFabOpen(false);
+    if (deferredInstallPrompt) {
+      var promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        promptEvent.prompt();
+        if (promptEvent.userChoice && typeof promptEvent.userChoice.then === 'function') {
+          promptEvent.userChoice.then(function () {
+            syncInstallUi();
+          }).catch(function () {
+            syncInstallUi();
+          });
+        }
+      } catch (e) {}
+      syncInstallUi();
+      return;
+    }
+    if (isIosSafari() && !isStandalone()) {
+      openIosInstallModal();
+    }
   }
 
   function storageGet(area, k) {
@@ -104,7 +170,7 @@
   function applyTheme(theme, notifyFrame) {
     var t = theme === 'light' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', t);
-    themeMeta.setAttribute('content', t === 'light' ? '#F6F4F8' : '#2A0B31');
+    themeMeta.setAttribute('content', t === 'light' ? '#F5F2F8' : '#2A0B31');
     actTheme.textContent = t === 'light' ? 'Тёмная тема' : 'Светлая тема';
     lsSet(THEME_KEY, t);
     if (notifyFrame) sendCmd('theme', t);
@@ -349,6 +415,7 @@
       return;
     }
 
+    loginInstallBtn = null;
     currentToken = clean;
     memoryToken = clean;
     ssSet(TOKEN_KEY, clean);
@@ -360,6 +427,7 @@
     fabSubTxt.textContent = 'ВБИ — RWB Enterprise';
     fabBadge.hidden = true;
     setFabOpen(false);
+    syncInstallUi();
 
     if (navigator.onLine === false) {
       unmountFrame();
@@ -453,10 +521,17 @@
     var logo = document.createElement('div');
     logo.className = 'gate-logo';
     logo.appendChild(createLogoSvg(30, 11));
+    var titleWrap = document.createElement('div');
+    titleWrap.className = 'gate-title-wrap';
     var h1 = document.createElement('h1');
     h1.textContent = 'ВБИ — RWB';
+    var kicker = document.createElement('div');
+    kicker.className = 'gate-kicker';
+    kicker.textContent = 'Контроль работ, ВОР и КС-2';
+    titleWrap.appendChild(h1);
+    titleWrap.appendChild(kicker);
     brand.appendChild(logo);
-    brand.appendChild(h1);
+    brand.appendChild(titleWrap);
 
     var themeBtn = document.createElement('button');
     themeBtn.type = 'button';
@@ -482,7 +557,7 @@
     fld.className = 'fld';
     var lbl = document.createElement('label');
     lbl.setAttribute('for', 'tokInp');
-    lbl.textContent = 'Персональный токен (rwb_…)';
+    lbl.textContent = 'Персональный токен доступа';
 
     var inpBox = document.createElement('div');
     inpBox.className = 'inp-box';
@@ -522,6 +597,13 @@
     loginBtn.className = 'btn pri';
     loginBtn.textContent = 'Войти в портал';
 
+    loginInstallBtn = document.createElement('button');
+    loginInstallBtn.type = 'button';
+    loginInstallBtn.className = 'btn install-ghost';
+    loginInstallBtn.textContent = 'Установить как приложение на экран «Домой»';
+    loginInstallBtn.hidden = !canOfferInstall();
+    loginInstallBtn.addEventListener('click', triggerInstall);
+
     var errBox = document.createElement('div');
     errBox.className = 'err';
     errBox.setAttribute('role', 'alert');
@@ -536,6 +618,7 @@
     card.appendChild(fld);
     card.appendChild(chkLbl);
     card.appendChild(loginBtn);
+    card.appendChild(loginInstallBtn);
     card.appendChild(errBox);
     card.appendChild(hint);
     wrap.appendChild(card);
@@ -581,7 +664,9 @@
     inp.addEventListener('input', function () {
       if (errBox.textContent) errBox.textContent = '';
     });
-    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 50);
+    if (!isIosSafari()) {
+      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 50);
+    }
   }
 
   function logout(message) {
@@ -634,10 +719,19 @@
     }
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && fabMenu.classList.contains('open')) {
-      setFabOpen(false);
+    if (e.key === 'Escape') {
+      if (iosInstallModal && !iosInstallModal.hidden) closeIosInstallModal();
+      else if (fabMenu.classList.contains('open')) setFabOpen(false);
     }
   });
+
+  if (iosInstallModal) {
+    iosInstallModal.addEventListener('click', function (e) {
+      if (e.target === iosInstallModal) closeIosInstallModal();
+    });
+  }
+  if (iosInstallClose) iosInstallClose.addEventListener('click', closeIosInstallModal);
+  if (iosInstallDone) iosInstallDone.addEventListener('click', closeIosInstallModal);
 
   document.getElementById('actRefresh').addEventListener('click', function () {
     setFabOpen(false);
@@ -666,6 +760,9 @@
       }
     } catch (e) {}
   });
+  if (actInstall) {
+    actInstall.addEventListener('click', triggerInstall);
+  }
   document.getElementById('logoutBtn').addEventListener('click', function () {
     logout('Токен удалён из памяти этого браузера.');
   });
@@ -675,6 +772,17 @@
   });
   document.getElementById('switchTokBtn').addEventListener('click', function () {
     logout('Введите новый токен доступа.');
+  });
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    syncInstallUi();
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredInstallPrompt = null;
+    closeIosInstallModal();
+    syncInstallUi();
   });
 
   window.addEventListener('online', function () {
@@ -691,6 +799,7 @@
 
   applyTheme(getTheme(), false);
   updateOnlineState();
+  syncInstallUi();
   var activeToken = resolveAndHideToken();
   if (activeToken) mount(activeToken);
   else showLogin('');

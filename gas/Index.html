@@ -12,7 +12,7 @@ var SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><line
 window.RWB_LOGO=SVG;
 function fav(){var o=document.querySelector('link[rel="icon"],link[rel="shortcut icon"]');if(o)o.remove();
 var l=document.createElement('link');l.rel='icon';l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(SVG);document.head.appendChild(l);
-var a=document.querySelector('link[rel="apple-touch-icon"]');if(!a){a=document.createElement('link');a.rel='apple-touch-icon';document.head.appendChild(a)}a.href=l.href}
+var a=document.querySelector('link[rel="apple-touch-icon"]');if(window.top===window.self&&!a){a=document.createElement('link');a.rel='apple-touch-icon';a.href=l.href;document.head.appendChild(a)}}
 function tit(){var el=document.getElementById('boot-data'),r='';
 try{var b=JSON.parse(el.textContent);r=(b&&b.user&&b.user.role)||''}catch(e){}
 document.title='ВБИ — RWB'+(r?' · '+(RT[r]||r):'')}
@@ -704,7 +704,69 @@ input,select,textarea{font-size:16px!important}
 .opk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:12px 0}
 .opk div{border:1px solid var(--ln2);border-radius:12px;padding:10px 12px}.opk small{display:block;opacity:.65}.opk b{font-size:17px}
 #mOps .modal>*{flex-shrink:0}#mOps input,#mOps select{border:1px solid var(--ln2);border-radius:10px;background:var(--s);color:inherit}
-</style><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+/* Premium Ecosystem & Multi-Device Polish (v97.3) */
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.kv,.hstat b,.sett-box b,.ks-sum b,.ks-edit-strip b,.opk b,.gpr-tile b,.gpr-row .gdt b,.mono,td.r,td.c{font-variant-numeric:tabular-nums lining-nums}
+.topbar{backdrop-filter:saturate(1.2) blur(12px);-webkit-backdrop-filter:saturate(1.2) blur(12px)}
+.kpi,.gpr-tile,.entry,.fcard,.vcard,.reg-tpl{transition:border-color .16s ease,box-shadow .18s ease,transform .14s ease}
+@media(hover:hover){.kpi:hover{border-color:var(--linea);box-shadow:var(--sh2)}}
+.card{border-color:var(--ln)}
+.tw{scrollbar-gutter:stable}
+@media(max-width:1023px){
+.sum-dash{grid-template-columns:1fr}
+.bottom{background:color-mix(in srgb,var(--gl-s) 90%,transparent);backdrop-filter:saturate(1.3) blur(16px);-webkit-backdrop-filter:saturate(1.3) blur(16px);border-top-color:var(--ln2);box-shadow:0 -8px 26px -18px rgba(23,24,26,.34)}
+body.dark .bottom{box-shadow:0 -10px 30px -16px rgba(0,0,0,.78)}
+.bi{min-height:52px;padding:6px 2px;gap:3px;transition:color .14s ease,background .14s ease,transform .1s ease}
+.bi:active{transform:scale(.95)}
+.bi.on::before{left:22%;right:22%;height:2.5px;border-radius:0 0 4px 4px}
+.btntop{bottom:calc(82px + env(safe-area-inset-bottom))}
+#toasts{bottom:calc(84px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}
+}
+@media(max-width:768px){
+.modal{border-bottom:0;border-color:var(--ln2);box-shadow:0 -18px 48px -18px rgba(0,0,0,.42)}
+.modal>.mhead{position:relative;padding-top:14px}
+.modal>.mhead::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:38px;height:4px;border-radius:99px;background:var(--ln2)}
+.mfoot .btn{flex:1 1 auto;min-height:44px}
+.gpr-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px 12px 6px}
+.gpr-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}
+.gpr-row .gact{grid-column:1 / -1;justify-content:flex-end;flex-wrap:wrap}
+.ks-sum{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.ks-edit-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sett-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 12px}
+.opk{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vsavebar{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media(max-width:420px){
+.mast{padding:calc(8px + env(safe-area-inset-top)) 12px 8px;gap:8px}
+.mast-l h1{font-size:19px}
+.content{padding:11px 11px calc(92px + env(safe-area-inset-bottom))}
+.hero{padding:13px 13px;border-radius:14px}
+.htitle{font-size:21px}
+.hstats{gap:6px}
+.hstat{padding:8px 10px}
+.hstat b{font-size:16.5px}
+.bi{font-size:9.5px;min-height:50px}
+.bi .ic{width:19px;height:19px}
+.ks-sum,.ks-edit-strip,.opk{grid-template-columns:1fr}
+.sett-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sett-box{padding:7px 8px}
+.sett-box b{font-size:12px}
+.mobgrid{grid-template-columns:1fr}
+.modal{padding:12px 12px calc(10px + env(safe-area-inset-bottom))}
+}
+@media(max-width:359px){
+.bi span{font-size:8.5px}
+.sett-grid{grid-template-columns:1fr}
+.gpr-tiles{grid-template-columns:1fr}
+}
+@media(pointer:coarse){
+.btn,.btn.sm,.chip,.segbar button,.ux-chip,.vfq{min-height:40px}
+.btn.pri,.mfoot .btn{min-height:44px}
+}
+@supports not (backdrop-filter:blur(4px)){
+.topbar,.bottom{background:var(--gl-s)}
+}
+</style></head>
 <body class="zebra pin nogrid nograin">
 <script>window.__RWB_OK=false;window.__RWB_ERR=null;window.addEventListener('error',function(e){if(!window.__RWB_ERR)window.__RWB_ERR=(e.message||'Ошибка')+' [строка '+(e.lineno||'?')+':'+(e.colno||'?')+']'});window.addEventListener('unhandledrejection',function(e){if(!window.__RWB_ERR&&e&&e.reason)window.__RWB_ERR='Promise: '+(e.reason.message||String(e.reason))});</script>
 <div class="gl"></div>

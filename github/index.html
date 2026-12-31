@@ -10,13 +10,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ВБИ — RWB">
+<meta name="apple-mobile-web-app-title" content="ВБИ RWB">
 <title>ВБИ — RWB</title>
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./styles.css">
-<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+</head>
 <body>
 <div class="offline-bar" id="offlineBar" role="status" aria-live="polite">
   Нет соединения с интернетом — новые отправки сохранятся после восстановления сети
@@ -52,12 +53,44 @@
     <button type="button" class="btn item" id="actReload" role="menuitem">Перезагрузить окно</button>
     <button type="button" class="btn item" id="actTheme" role="menuitem">Светлая тема</button>
     <button type="button" class="btn item" id="actFull" role="menuitem">Полный экран</button>
+    <button type="button" class="btn item accent-item" id="actInstall" role="menuitem" hidden>Установить на экран «Домой»</button>
     <button type="button" class="btn item danger" id="logoutBtn" role="menuitem">Выйти / сменить токен</button>
   </div>
   <button type="button" class="fab-toggle" id="fabToggle" aria-expanded="false" aria-controls="fabMenu" aria-label="Меню портала">
     <span class="dot" id="fabDot" aria-hidden="true"></span>
     <span id="fabLabel">Меню</span>
   </button>
+</div>
+
+<div class="sheet-scrim" id="iosInstallModal" hidden role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
+  <div class="sheet">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="sheet-brand">
+        <img src="./apple-touch-icon.png" alt="ВБИ RWB" width="44" height="44" class="sheet-icon">
+        <div>
+          <h2 id="iosInstallTitle">Добавить на экран «Домой»</h2>
+          <p>Открывайте ВБИ — RWB как отдельное приложение</p>
+        </div>
+      </div>
+      <button type="button" class="sheet-close" id="iosInstallClose" aria-label="Закрыть">&times;</button>
+    </div>
+    <ol class="install-steps">
+      <li>
+        <span class="step-num">1</span>
+        <span class="step-txt">Нажмите кнопку <b>«Поделиться»</b> (квадрат со стрелкой вверх) на панели Safari.</span>
+      </li>
+      <li>
+        <span class="step-num">2</span>
+        <span class="step-txt">Прокрутите меню вниз и выберите <b>«На экран «Домой»»</b>.</span>
+      </li>
+      <li>
+        <span class="step-num">3</span>
+        <span class="step-txt">Включите <b>«Открыть как веб-приложение»</b> и нажмите <b>«Добавить»</b>.</span>
+      </li>
+    </ol>
+    <button type="button" class="btn pri" id="iosInstallDone">Понятно</button>
+  </div>
 </div>
 
 <script src="./app.js"></script>

@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var CACHE_NAME = 'vbi-rwb-shell-v97';
+var CACHE_NAME = 'vbi-rwb-shell-v97-2';
 var SHELL_ASSETS = [
   './',
   './index.html',

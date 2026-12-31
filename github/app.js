@@ -17,8 +17,12 @@
   };
 
   var GAS_ORIGIN = 'https://script.google.com';
-  // Замените на ваш актуальный Deployment ID при публикации новой версии веб-приложения
-  var DEPLOY_ID = 'AKfycbzuWvTLe0cAf16jE4HpZEQvrrdfUas28u7dmw41wZUHw2KaHCC1tBvATiSKrAGTIzJRWg';
+  // Должно совпадать с секретом GAS_DEPLOYMENT_ID в GitHub Actions.
+  // Можно переопределить без правки JS через <meta name="gas-deploy-id" content="..."> в index.html.
+  var metaDeploy = document.querySelector('meta[name="gas-deploy-id"]');
+  var metaDeployId = metaDeploy ? String(metaDeploy.getAttribute('content') || '').trim() : '';
+  var DEFAULT_DEPLOY_ID = 'AKfycbzuWvTLe0cAf16jE4HpZEQvrrdfUas28u7dmw41wZUHw2KaHCC1tBvATiSKrAGTIzJRWg';
+  var DEPLOY_ID = /^[A-Za-z0-9_-]{20,}$/.test(metaDeployId) ? metaDeployId : DEFAULT_DEPLOY_ID;
   var GAS_URL = GAS_ORIGIN + '/macros/s/' + DEPLOY_ID + '/exec';
   var GAS_URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
   var TRUSTED_ORIGIN_RE = /^https:\/\/([a-z0-9-]+\.)?(script\.google\.com|googleusercontent\.com)$/i;

@@ -1,0 +1,17 @@
+{
+  "name": "vbi-rwb-v97",
+  "private": true,
+  "version": "97.0.0",
+  "description": "Скрипты проверки и развёртывания ВБИ — RWB v97 (Google Apps Script + GitHub Pages)",
+  "scripts": {
+    "check:js": "node -e \"const fs=require('fs'),vm=require('vm');for(const f of fs.readdirSync('gas').filter(x=>x.endsWith('.gs')).sort()){new vm.Script(fs.readFileSync('gas/'+f,'utf8'),{filename:f});console.log('OK',f)}const h=fs.readFileSync('gas/Index.html','utf8'),re=/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi;let m,n=0;while((m=re.exec(h))!==null){if(/application\\/json/i.test(m[1]))continue;n++;new vm.Script(m[2],{filename:'Index.html#js'+n})}console.log('OK Index.html',n,'scripts')\"",
+    "push": "npx clasp push --force",
+    "deploy": "npx clasp deploy --description \"v97 release\"",
+    "deploy:update": "npx clasp deploy -i \"$GAS_DEPLOYMENT_ID\" --description \"v97 release\"",
+    "ship": "npm run check:js && npm run push && npm run deploy:update",
+    "status": "npx clasp status"
+  },
+  "devDependencies": {
+    "@google/clasp": "^2.4.2"
+  }
+}

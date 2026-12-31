@@ -1,1 +1,110 @@
+name: Deploy VBI RWB v97
 
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Syntax-check GAS modules, Index.html and wrapper
+        run: |
+          node -e "
+            const fs = require('fs'), vm = require('vm');
+            if (fs.existsSync('gas')) {
+              for (const f of fs.readdirSync('gas').filter(x => x.endsWith('.gs')).sort()) {
+                new vm.Script(fs.readFileSync('gas/' + f, 'utf8'), { filename: f });
+                console.log('GAS OK:', f);
+              }
+              if (fs.existsSync('gas/Index.html')) {
+                const html = fs.readFileSync('gas/Index.html', 'utf8');
+                const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+                let m, n = 0;
+                while ((m = re.exec(html)) !== null) {
+                  if (/application\/json/i.test(m[1])) continue;
+                  n++;
+                  new vm.Script(m[2], { filename: 'Index.html#js' + n });
+                }
+                console.log('Index.html inline JS OK:', n, 'blocks');
+              }
+            }
+            const webDir = fs.existsSync('github/app.js') ? 'github' : '.';
+            new vm.Script(fs.readFileSync(webDir + '/app.js', 'utf8'), { filename: webDir + '/app.js' });
+            new vm.Script(fs.readFileSync(webDir + '/sw.js', 'utf8'), { filename: webDir + '/sw.js' });
+            console.log('GitHub wrapper OK (' + webDir + ')');
+          "
+
+  deploy-pages:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage only public web wrapper files (never gas/ or secrets)
+        run: |
+          rm -rf _pages && mkdir -p _pages
+          SRC="."
+          if [ -d github ] && [ -f github/index.html ]; then SRC="github"; fi
+          for f in index.html app.js styles.css sw.js manifest.webmanifest icon.svg; do
+            if [ -f "$SRC/$f" ]; then cp "$SRC/$f" "_pages/$f"; fi
+          done
+          ls -la _pages
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_pages
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  deploy-gas:
+    needs: verify
+    # Включается одной переменной репозитория ENABLE_GAS_DEPLOY = true
+    # и секретами CLASP_RC, GAS_SCRIPT_ID (опционально GAS_DEPLOYMENT_ID — обновляет существующий URL!)
+    if: ${{ vars.ENABLE_GAS_DEPLOY == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Configure clasp credentials
+        env:
+          CLASP_RC: ${{ secrets.CLASP_RC }}
+          GAS_SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
+        run: |
+          if [ -z "$CLASP_RC" ] || [ -z "$GAS_SCRIPT_ID" ]; then
+            echo "ERROR: задайте секреты CLASP_RC и GAS_SCRIPT_ID в Settings → Secrets → Actions"
+            exit 1
+          fi
+          printf '%s' "$CLASP_RC" > ~/.clasprc.json
+          printf '{"scriptId":"%s","rootDir":"./gas"}\n' "$GAS_SCRIPT_ID" > .clasp.json
+      - name: Push & update existing Google Apps Script deployment
+        env:
+          GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+        run: |
+          if [ ! -d gas ]; then
+            echo "WARNING: папка gas/ ещё не загружена в репозиторий — пропуск deploy-gas."
+            exit 0
+          fi
+          npx --yes @google/clasp@2.4.2 push --force
+          if [ -n "$GAS_DEPLOYMENT_ID" ]; then
+            npx --yes @google/clasp@2.4.2 deploy -i "$GAS_DEPLOYMENT_ID" --description "v97 CI (${GITHUB_SHA::7})"
+          else
+            npx --yes @google/clasp@2.4.2 deploy --description "v97 CI (${GITHUB_SHA::7})"
+          fi
+      - name: Clean up credentials
+        if: always()
+        run: rm -f ~/.clasprc.json .clasp.json

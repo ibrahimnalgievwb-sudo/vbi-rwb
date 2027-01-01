@@ -82,6 +82,45 @@
   var pendingReload = false;
   var updateCheckBusy = false;
   var toastTimer = null;
+  var verWarn = document.getElementById('verWarn');
+  var verWarnSub = document.getElementById('verWarnSub');
+  var verWarnRecheck = document.getElementById('verWarnRecheck');
+  var verWarnClose = document.getElementById('verWarnClose');
+  var lastGasState = null;
+  var dismissedMismatchKey = '';
+
+  function syncVersionMismatchBanner() {
+    if (!verWarn || !verWarnSub) return;
+    if (!lastGasState || lastGasState.role !== 'DEV_ROOT' || !latestRelease || !latestRelease.version) {
+      verWarn.hidden = true;
+      return;
+    }
+    var shellVer = String(latestRelease.version || '').trim();
+    var shellBuild = String(latestRelease.build || '').trim();
+    var gasVer = String(lastGasState.releaseVersion || '').trim();
+    var gasBuild = String(lastGasState.buildSha || '').trim();
+
+    var mismatch = false;
+    var reason = '';
+    if (!gasVer) {
+      mismatch = true;
+      reason = 'Оболочка: v' + shellVer + (shellBuild && shellBuild !== 'dev' ? '@' + shellBuild : '') + ' · GAS: устаревшая сборка без метки версии · ID: ' + DEPLOY_ID;
+    } else if (gasVer !== shellVer) {
+      mismatch = true;
+      reason = 'Оболочка: v' + shellVer + ' · GAS: v' + gasVer + ' · ID: ' + DEPLOY_ID;
+    } else if (shellBuild && shellBuild !== 'dev' && gasBuild && gasBuild !== 'dev' && shellBuild !== gasBuild) {
+      mismatch = true;
+      reason = 'Оболочка: v' + shellVer + '@' + shellBuild + ' · GAS: v' + gasVer + '@' + gasBuild + ' · ID: ' + DEPLOY_ID;
+    }
+
+    var key = shellVer + '@' + shellBuild + '|' + gasVer + '@' + gasBuild;
+    if (!mismatch || dismissedMismatchKey === key) {
+      verWarn.hidden = true;
+      return;
+    }
+    verWarnSub.textContent = reason + '. Проверьте GAS_DEPLOYMENT_ID и GAS_SCRIPT_ID в GitHub Actions.';
+    verWarn.hidden = false;
+  }
 
   function showToast(text) {
     if (!wrapToast || !text) return;
@@ -274,6 +313,7 @@
         if (actWhatsNew && ver) {
           actWhatsNew.textContent = 'Что нового (v' + ver + ')';
         }
+        syncVersionMismatchBanner();
 
         if (!initialBuildId) {
           initialBuildId = buildKey;
@@ -899,10 +939,36 @@
 
     var hideFab = !!(d.overlayOpen || d.kbdOpen);
     fabWrap.classList.toggle('hide-for-overlay', hideFab);
+    if (verWarn) verWarn.classList.toggle('hide-for-overlay', hideFab);
     if (hideFab && fabMenu.classList.contains('open')) {
       setFabOpen(false);
     }
+
+    lastGasState = {
+      role: typeof d.role === 'string' ? d.role.slice(0, 32) : '',
+      releaseVersion: typeof d.releaseVersion === 'string' ? d.releaseVersion.slice(0, 24) : '',
+      buildSha: typeof d.buildSha === 'string' ? d.buildSha.slice(0, 16) : ''
+    };
+    syncVersionMismatchBanner();
   });
+
+  if (verWarnClose) {
+    verWarnClose.addEventListener('click', function () {
+      if (latestRelease && lastGasState) {
+        dismissedMismatchKey =
+          String(latestRelease.version || '').trim() + '@' + String(latestRelease.build || '').trim() + '|' +
+          String(lastGasState.releaseVersion || '').trim() + '@' + String(lastGasState.buildSha || '').trim();
+      }
+      if (verWarn) verWarn.hidden = true;
+    });
+  }
+  if (verWarnRecheck) {
+    verWarnRecheck.addEventListener('click', function () {
+      dismissedMismatchKey = '';
+      checkForUpdates(true);
+      syncVersionMismatchBanner();
+    });
+  }
 
   fabToggle.addEventListener('click', function (e) {
     e.stopPropagation();

@@ -101,32 +101,70 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Configure clasp credentials
+      - name: Configure clasp credentials and verify target deployment ID
         env:
           CLASP_RC: ${{ secrets.CLASP_RC }}
           GAS_SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
+          GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+          GITHUB_SHA: ${{ github.sha }}
         run: |
           node -e "
             const fs = require('fs'), os = require('os'), path = require('path');
             const raw = (process.env.CLASP_RC || '').replace(/^\uFEFF/, '').trim();
             const scriptId = (process.env.GAS_SCRIPT_ID || '').trim();
+            const deployId = (process.env.GAS_DEPLOYMENT_ID || '').trim();
             if (!raw || !scriptId) {
-              console.error('ERROR: задайте секреты CLASP_RC и GAS_SCRIPT_ID в Settings → Secrets → Actions');
+              console.error('ОШИБКА: задайте секреты CLASP_RC и GAS_SCRIPT_ID в Settings → Secrets → Actions');
               process.exit(1);
             }
             let obj;
             try {
               obj = JSON.parse(raw);
             } catch (e) {
-              console.error('ERROR: CLASP_RC не является валидным JSON (' + e.message + '). Перескопируйте содержимое файла .clasprc.json целиком (от { до }).');
+              console.error('ОШИБКА: CLASP_RC не является валидным JSON (' + e.message + '). Перескопируйте файл .clasprc.json целиком (от { до }).');
               process.exit(1);
             }
-            const keys = Object.keys(obj || {});
-            console.log('CLASP_RC JSON OK, keys:', keys.join(', '));
             if (!obj.token && !obj.tokens) {
-              console.error('ERROR: в CLASP_RC нет поля token/tokens. Скопируйте файл ~/.clasprc.json, созданный clasp login.');
+              console.error('ОШИБКА: в CLASP_RC нет поля token/tokens. Скопируйте файл ~/.clasprc.json после clasp login.');
               process.exit(1);
             }
+
+            // Определяем целевой публичный ID, который открывает оболочка GitHub Pages
+            const webDir = fs.existsSync('github/app.js') ? 'github' : '.';
+            let expectedId = '';
+            if (fs.existsSync(webDir + '/index.html')) {
+              const html = fs.readFileSync(webDir + '/index.html', 'utf8');
+              const mm = html.match(/name=\"gas-deploy-id\"\s+content=\"([^\"]*)\"/);
+              if (mm && /^[A-Za-z0-9_-]{20,}$/.test(mm[1].trim())) expectedId = mm[1].trim();
+            }
+            if (!expectedId && fs.existsSync(webDir + '/app.js')) {
+              const appJs = fs.readFileSync(webDir + '/app.js', 'utf8');
+              const md = appJs.match(/DEFAULT_DEPLOY_ID\s*=\s*'([^']+)'/);
+              if (md && md[1]) expectedId = md[1].trim();
+            }
+            if (!expectedId) {
+              console.error('ОШИБКА: не удалось определить ожидаемый DEFAULT_DEPLOY_ID из ' + webDir + '/app.js');
+              process.exit(1);
+            }
+            if (!deployId) {
+              console.error('ОШИБКА: секрет GAS_DEPLOYMENT_ID пуст. Без него clasp deploy каждый раз создаёт новую ссылку вместо обновления рабочей. Укажите GAS_DEPLOYMENT_ID = ' + expectedId);
+              process.exit(1);
+            }
+            if (deployId !== expectedId) {
+              console.error('ОШИБКА: секрет GAS_DEPLOYMENT_ID не совпадает с адресом, который открывает оболочка GitHub Pages (' + expectedId + '). Обновите секрет GAS_DEPLOYMENT_ID, чтобы не публиковать код на неиспользуемую ссылку.');
+              process.exit(1);
+            }
+            console.log('Target deployment ID matches shell:', expectedId);
+
+            // Штампуем короткий SHA сборки в gas/Index.html перед отправкой в Apps Script
+            const sha = (process.env.GITHUB_SHA || 'dev').slice(0, 7);
+            if (fs.existsSync('gas/Index.html')) {
+              const idx = fs.readFileSync('gas/Index.html', 'utf8');
+              const stamped = idx.replace(/CLIENT_BUILD='[^']*'/, \"CLIENT_BUILD='\" + sha + \"'\");
+              fs.writeFileSync('gas/Index.html', stamped, 'utf8');
+              console.log('Stamped gas/Index.html CLIENT_BUILD:', sha);
+            }
+
             const rcPath = path.join(os.homedir(), '.clasprc.json');
             fs.writeFileSync(rcPath, JSON.stringify(obj), { encoding: 'utf8', mode: 0o600 });
             fs.writeFileSync('.clasp.json', JSON.stringify({ scriptId: scriptId, rootDir: './gas' }), 'utf8');
@@ -141,11 +179,55 @@ jobs:
             exit 0
           fi
           npx --yes @google/clasp@2.4.2 push --force
-          if [ -n "$GAS_DEPLOYMENT_ID" ]; then
-            npx --yes @google/clasp@2.4.2 deploy -i "$GAS_DEPLOYMENT_ID" --description "v97 CI (${GITHUB_SHA::7})"
-          else
-            npx --yes @google/clasp@2.4.2 deploy --description "v97 CI (${GITHUB_SHA::7})"
-          fi
+          npx --yes @google/clasp@2.4.2 deploy -i "$GAS_DEPLOYMENT_ID" --description "v97 CI (${GITHUB_SHA::7})"
+      - name: Verify live /exec deployment matches repo
+        env:
+          GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+        run: |
+          node -e "
+            const fs = require('fs');
+            async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+            function collectPublicFns(files) {
+              const out = [];
+              for (const f of files) {
+                if (!fs.existsSync(f)) continue;
+                const t = fs.readFileSync(f, 'utf8');
+                for (const m of t.matchAll(/^function\s+([A-Za-z0-9_]+)\s*\(/gm)) {
+                  if (!m[1].endsWith('_') && !out.includes(m[1])) out.push(m[1]);
+                }
+              }
+              return out;
+            }
+            async function main() {
+              const id = (process.env.GAS_DEPLOYMENT_ID || '').trim();
+              const expected = collectPublicFns(['gas/01_MenuAndTriggers.gs', 'gas/09_Notifications.gs']);
+              const url = 'https://script.google.com/macros/s/' + id + '/exec';
+              for (let attempt = 1; attempt <= 3; attempt++) {
+                const res = await fetch(url, { redirect: 'follow' });
+                const body = await res.text();
+                const s = body.indexOf('goog.script.init(');
+                const e = s >= 0 ? body.indexOf(');', s) : -1;
+                const raw = s >= 0 ? body.slice(s, Math.min(e > s ? e : body.length, s + 6000)) : '';
+                const decoded = raw
+                  .replace(/\\\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+                  .replace(/\\\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+                const nm = decoded.match(/\"functionNames\":\[([^\]]+)\]/);
+                const liveFns = nm ? nm[1].replace(/\"/g, '').split(',') : [];
+                const missing = expected.filter(fn => !liveFns.includes(fn));
+                if (liveFns.length > 0 && missing.length === 0) {
+                  console.log('LIVE /exec VERIFIED OK (' + liveFns.length + ' functions, all ' + expected.length + ' expected triggers/menus present)');
+                  return;
+                }
+                console.log('Attempt ' + attempt + '/3: missing functions on live /exec:', missing.join(', ') || 'cannot parse goog.script.init');
+                if (attempt < 3) await sleep(attempt * 3000);
+                else {
+                  console.error('ОШИБКА: живой адрес /exec не содержит новых функций из репозитория (' + missing.join(', ') + '). Вероятно, секрет GAS_SCRIPT_ID указывает на другую копию проекта Apps Script.');
+                  process.exit(1);
+                }
+              }
+            }
+            main().catch(err => { console.error('ОШИБКА проверки живого /exec:', err.message); process.exit(1); });
+          "
       - name: Clean up credentials
         if: always()
         run: rm -f ~/.clasprc.json .clasp.json

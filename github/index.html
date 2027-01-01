@@ -23,6 +23,17 @@
   Нет соединения с интернетом — новые отправки сохранятся после восстановления сети
 </div>
 
+<div class="ver-warn" id="verWarn" hidden role="alert">
+  <div class="ver-warn-tx">
+    <b id="verWarnTitle">Версия Google Apps Script отстаёт от сайта</b>
+    <span class="ver-warn-sub" id="verWarnSub"></span>
+  </div>
+  <div class="ver-warn-acts">
+    <button type="button" class="btn sm" id="verWarnRecheck">Проверить</button>
+    <button type="button" class="btn sm ver-warn-close" id="verWarnClose" aria-label="Скрыть предупреждение">&times;</button>
+  </div>
+</div>
+
 <div class="splash" id="splash" role="status" aria-live="polite">
   <div class="crest" aria-hidden="true">
     <svg width="46" height="16" fill="none" viewBox="0 0 83 28">
@@ -74,7 +85,7 @@
         <img src="./apple-touch-icon.png" alt="ВБИ RWB" width="44" height="44" class="sheet-icon">
         <div>
           <div class="rel-meta">
-            <span class="rel-ver" id="whatsNewVer">v99.4</span>
+            <span class="rel-ver" id="whatsNewVer">v99.5</span>
             <span class="rel-date" id="whatsNewDate"></span>
           </div>
           <h2 id="whatsNewTitle">Обновление ВБИ — RWB</h2>

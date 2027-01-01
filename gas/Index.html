@@ -1998,7 +1998,7 @@ var sSet=(sys.notifSettings||eco.settings)||{dailyEnabled:true,weeklyEnabled:tru
 var trigCount=tr.totalManaged!=null?tr.totalManaged:0,quota=sys.quotaLeft!=null?sys.quotaLeft:eco.quotaLeft;
 var ssUrl=safeUrlRaw(sys.spreadsheetUrl||(S.user&&S.user.spreadsheetUrl)||'');
 var ssLnk=$('dhSheetLink');if(ssLnk){ssLnk.style.display=ssUrl?'':'none';if(ssUrl)ssLnk.href=ssUrl}
-if($('dhSub'))$('dhSub').textContent='Москва (Europe/Moscow): '+(sys.mskFull||((sch.mskDate||TODAY)+' '+(sch.mskTime||'')))+' · версия данных: '+(sys.syncVersion||'—')+(S.preview?' · активен предпросмотр роли':'');
+if($('dhSub'))$('dhSub').textContent='Москва (Europe/Moscow): '+(sys.mskFull||((sch.mskDate||TODAY)+' '+(sch.mskTime||'')))+' · клиент: v'+((window.__RWB_REL&&window.__RWB_REL.v)||'99.5')+((window.__RWB_REL&&window.__RWB_REL.b&&window.__RWB_REL.b!=='dev')?'@'+window.__RWB_REL.b:'')+' · данные: '+(sys.syncVersion||'—')+(S.preview?' · активен предпросмотр роли':'');
 $('dhKpis').innerHTML=[
  ['Триггеры МСК',trigCount+' / 7',trigCount===7?'Все 7 обработчиков активны':'Требуется проверка / установка',trigCount===7?'t3':'t2'],
  ['Квота MailApp',quota!=null?(quota+' / сут.'):'—','Писем отправлено сегодня: '+(st.sentToday||0),'t1'],
@@ -4374,6 +4374,8 @@ document.body.appendChild(d)},4500);
   if(!channel&&typeof google!=='undefined'&&google.script&&google.script.url){
     try{google.script.url.getLocation(function(loc){if(loc&&loc.parameter&&loc.parameter.ch)channel=String(loc.parameter.ch).slice(0,64);if(loc&&loc.parameter&&loc.parameter.contract&&window.S&&S.contractors){var target=S.contractors.filter(function(c){return c.contractId===loc.parameter.contract})[0];if(target&&typeof openDr==='function'&&allowed().indexOf('summary')>=0){go('summary')}}postState()})}catch(e){}
   }
+  var CLIENT_RELEASE='99.5',CLIENT_BUILD='dev';
+  window.__RWB_REL={v:CLIENT_RELEASE,b:CLIENT_BUILD};
   var _kbdOpen=false,_lastOv=false,_lastKbd=false;
   function isOverlayOpen_(){try{return !!document.querySelector('.scrim.on,.dr.on,.lb.on,.show.on,.pal.on,.tour.on')}catch(e){return false}}
   function syncOverlayState_(){
@@ -4401,7 +4403,9 @@ document.body.appendChild(d)},4500);
         theme:(S.ui&&S.ui.theme)||'dark',
         pending:miss,
         overlayOpen:ov,
-        kbdOpen:_kbdOpen
+        kbdOpen:_kbdOpen,
+        releaseVersion:CLIENT_RELEASE,
+        buildSha:CLIENT_BUILD
       };
       window.parent.postMessage(st,parentOrigin);
     }catch(e){}

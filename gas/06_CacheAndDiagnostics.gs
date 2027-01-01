@@ -244,7 +244,8 @@ weekly:cnt(CONFIG.SHEETS.WEEKLY),tokens:Math.max(0,cnt(CONFIG.SHEETS.TOKENS)-1),
 audit:cnt(CONFIG.SHEETS.AUDIT),notifLog:cnt(CONFIG.SHEETS.NOTIF_LOG),ctrEmails:cnt(CONFIG.SHEETS.CTR_EMAILS),
 vorAgg:cnt(CONFIG.SHEETS.VOR_AGG),uiDict:cnt(CONFIG.SHEETS.UI_DICT),notes:cnt(CONFIG.SHEETS.NOTES),
 deviations:cnt(CONFIG.SHEETS.DEV),photos:cnt(CONFIG.SHEETS.PHOTO_IDX)};
-let quotaLeft=null,quotaError='';try{quotaLeft=MailApp.getRemainingDailyQuota()}catch(e){quotaError=String(e&&e.message||e)}
+let quotaLeft=null,quotaError='';try{quotaLeft=MailApp.getRemainingDailyQuota()}catch(e){
+const m=String(e&&e.message||e);quotaError=/send_mail|MailApp|разрешени/i.test(m)?'Требуется подтвердить права в меню Google Таблицы':m}
 let eco=null;try{eco=Notifications.ecosystem(a,{nocache:false})}catch(e){}
 let usersCount=0,activeUsersCount=0;try{const ul=(Auth.list().users||[]);usersCount=ul.length;activeUsersCount=ul.filter(u=>u.status==='Активен').length}catch(e){}
 let formsCount=0;try{formsCount=(Forms.list().forms||[]).length}catch(e){}
@@ -363,7 +364,7 @@ rawSafe=e&&e.parameter&&e.parameter.safe?String(e.parameter.safe).trim():'',
 wrapHost=/^(https:\/\/[a-z0-9-]+\.github\.io|http:\/\/localhost(?::\d+)?|http:\/\/127\.0\.0\.1(?::\d+)?)$/i.test(rawHost)?rawHost:'',
 wrapCh=/^[a-f0-9]{16,64}$/i.test(rawCh)?rawCh:'',
 wrapSafe=/^\d{1,3}(?:,\d{1,3}){3}$/.test(rawSafe)?rawSafe:'',
-denied=m=>HtmlService.createHtmlOutput(deniedHtml_(m)).setTitle('Доступ ограничен — ВБИ')
+denied=m=>HtmlService.createHtmlOutput(deniedHtml_(m,wrapHost)).setTitle('Доступ ограничен — ВБИ')
 .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 try{
 if(!token)return denied('Токен доступа не указан.');
@@ -387,9 +388,15 @@ return t.evaluate().setTitle('ВБИ — RWB')
 .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)}
 catch(fatal){return denied('Критическая ошибка загрузки: '+String(fatal&&fatal.message))}}
 function escAttr_(s){return String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
-function deniedHtml_(reason){
+function deniedHtml_(reason,optHost){
 const safe=escAttr_(reason||'Доступ ограничен.');
-const safeUrl=escAttr_(ScriptApp.getService().getUrl()||'');
+let safeUrl=escAttr_(optHost||'');
+if(!safeUrl){
+try{const ts=DAL.ss().getSheetByName(CONFIG.SHEETS.TOKENS);
+const b1=ts?String(ts.getRange('B1').getDisplayValue()||'').trim():'';
+if(b1&&b1.indexOf('http')===0)safeUrl=escAttr_(b1)}catch(e){}
+}
+if(!safeUrl)safeUrl=escAttr_(ScriptApp.getService().getUrl()||'');
 return '<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8">'+
 '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">'+
 '<title>Доступ ограничен — ВБИ</title>'+

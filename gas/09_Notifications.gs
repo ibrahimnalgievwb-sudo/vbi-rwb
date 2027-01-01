@@ -823,7 +823,10 @@ const Notifications = {
     let quotaLeft = null, quotaError = '';
     if (role === 'DEV_ROOT') {
       try { quotaLeft = MailApp.getRemainingDailyQuota(); }
-      catch (e) { quotaLeft = null; quotaError = String(e && e.message || e); }
+      catch (e) {
+        const m = String(e && e.message || e);
+        quotaError = /send_mail|MailApp|разрешени/i.test(m) ? 'Требуется подтвердить права в меню Google Таблицы' : m;
+      }
     }
 
     return {

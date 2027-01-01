@@ -219,8 +219,8 @@ function syncTokens_() {
   DAL.sheet(CONFIG.SHEETS.LOGS, ['Дата и время', 'Отпечаток', 'Пользователь', 'Роль', 'Действие']);
   let url = String(ts.getRange('B1').getDisplayValue() || '').trim();
   if (!url || url.indexOf('http') !== 0) {
-    url = ScriptApp.getService().getUrl() || '';
-    ts.getRange('A1').setValue('URL Веб-приложения (/exec):').setFontWeight('bold');
+    url = 'https://ibrahimnalgievwb-sudo.github.io/vbi-rwb/';
+    ts.getRange('A1').setValue('URL Оболочки GitHub Pages:').setFontWeight('bold');
     ts.getRange('B1').setValue(url);
   }
   const headers = ['Токен доступа (хэш)', 'Имя / Описание', 'Роль', 'Привязка к подрядчику', 'ID таблицы ВОР', 'Статус',

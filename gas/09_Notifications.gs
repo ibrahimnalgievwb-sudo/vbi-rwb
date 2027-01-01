@@ -691,6 +691,16 @@ const Notifications = {
   },
 
   triggerHealth_: function () {
+    const core = [
+      'dailyMorningRoutine',
+      'rebuildVorTotalsNow',
+      'eveningDigestTrigger',
+      'dailyDeadlineTrigger',
+      'weeklyDeadlineTrigger',
+      'onEditTrigger',
+      'onChangeTrigger'
+    ];
+    const exact = ['dailyDeadlineExactTrigger', 'weeklyDeadlineExactTrigger'];
     try {
       const fns = ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction());
       const has = fn => fns.indexOf(fn) >= 0;
@@ -699,14 +709,32 @@ const Notifications = {
       const morningInstalled = has('dailyMorningRoutine');
       const eveningDigestInstalled = has('eveningDigestTrigger');
       const vorInstalled = has('rebuildVorTotalsNow');
-      const totalManaged = [dailyInstalled, weeklyInstalled, morningInstalled, eveningDigestInstalled, vorInstalled, has('onEditTrigger'), has('onChangeTrigger')].filter(Boolean).length;
+      const onEditInstalled = has('onEditTrigger');
+      const onChangeInstalled = has('onChangeTrigger');
+      const handlers = {
+        dailyMorningRoutine: morningInstalled,
+        rebuildVorTotalsNow: vorInstalled,
+        eveningDigestTrigger: eveningDigestInstalled,
+        dailyDeadlineTrigger: dailyInstalled,
+        weeklyDeadlineTrigger: weeklyInstalled,
+        onEditTrigger: onEditInstalled,
+        onChangeTrigger: onChangeInstalled
+      };
+      const totalManaged = core.filter(has).length;
+      const pendingExact = exact.filter(has);
+      const customCount = fns.filter(fn => core.indexOf(fn) < 0 && exact.indexOf(fn) < 0).length;
       return {
         dailyInstalled: dailyInstalled,
         weeklyInstalled: weeklyInstalled,
         morningInstalled: morningInstalled,
         eveningDigestInstalled: eveningDigestInstalled,
         vorInstalled: vorInstalled,
-        totalManaged: totalManaged
+        onEditInstalled: onEditInstalled,
+        onChangeInstalled: onChangeInstalled,
+        handlers: handlers,
+        totalManaged: totalManaged,
+        pendingExact: pendingExact,
+        customCount: customCount
       };
     } catch (e) {
       return {
@@ -715,7 +743,12 @@ const Notifications = {
         morningInstalled: false,
         eveningDigestInstalled: false,
         vorInstalled: false,
-        totalManaged: 0
+        onEditInstalled: false,
+        onChangeInstalled: false,
+        handlers: {},
+        totalManaged: 0,
+        pendingExact: [],
+        customCount: 0
       };
     }
   },
@@ -735,16 +768,23 @@ const Notifications = {
       } else {
         const days = Math.max(1, parseInt(p.olderThanDays, 10) || 30);
         const cut = shift_(Notifications.mskParts_().dateStr, -days);
-        const vals = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getDisplayValues();
-        let k = 0;
-        while (k < vals.length) {
-          const d = ruDate_(String(vals[k][0] || '').slice(0, 10));
-          if (d && days_(d, cut) < 0) break;
-          k++;
-        }
-        if (k > 0) {
-          sh.deleteRows(2, k);
-          removed = k;
+        const lastRow = sh.getLastRow();
+        const width = Math.max(1, sh.getLastColumn());
+        const rows = sh.getRange(2, 1, lastRow - 1, width).getValues();
+        const keep = [];
+        rows.forEach(row => {
+          const raw = row[0];
+          const dStr = raw instanceof Date
+            ? Utilities.formatDate(raw, 'Europe/Moscow', CONFIG.DF)
+            : String(raw || '').slice(0, 10);
+          const d = ruDate_(dStr);
+          // Удаляем только записи, чья дата достоверно старше порога (cut)
+          if (d && days_(d, cut) > 0) removed++;
+          else keep.push(row);
+        });
+        if (removed > 0) {
+          sh.getRange(2, 1, lastRow - 1, width).clearContent();
+          if (keep.length) sh.getRange(2, 1, keep.length, width).setValues(keep);
         }
       }
       SpreadsheetApp.flush();
@@ -1102,23 +1142,52 @@ const Notifications = {
       return this.sendTestEmail(a, p);
     } else if (mode === 'digest_morning' || mode === 'digest_evening') {
       const kind = mode === 'digest_morning' ? 'morning' : 'evening';
-      const d = this.buildDigest_(kind);
-      const em = this.sendEmail_(d.title, d.text);
-      const list = this.parseEmails_(prop_('DIGEST_EMAILS', ''), 10).list;
       const lbl = kind === 'morning' ? 'Утренний дайджест' : 'Вечерний дайджест';
-      const msk = this.mskParts_();
-      this.appendLog_({
-        kind: lbl,
-        contractor: 'Руководство / Портфель',
-        email: list.join(', '),
-        status: em.ok ? 'Отправлено' : 'Пропущено (нет email)',
-        key: 'DIGEST|' + kind.toUpperCase() + '|' + msk.dateStr,
-        details: em.ok ? ('Получателей: ' + em.recipients) : String(em.reason || 'Не указан email'),
-        source: who
-      });
-      bumpData_();
-      try { Audit.log(a, lbl, 'DIGEST', 'отправка', '', em.ok ? ('получателей: ' + em.recipients) : String(em.reason || 'пропущено')); } catch (e) {}
-      result = { mode: mode, sent: em.ok ? 1 : 0, skipped: em.ok ? 0 : 1, recipients: em.recipients || 0, reason: em.reason || '', preview: d.title };
+      if (!propBool_('DIGEST_ENABLED', false) && !opts.ignoreGlobalDisable) {
+        result = {
+          mode: mode,
+          skipped: 1,
+          sent: 0,
+          errors: 0,
+          disabledByDev: true,
+          reason: 'Дайджест отключён разработчиком (DEV_ROOT)'
+        };
+      } else {
+        const d = this.buildDigest_(kind);
+        const list = this.parseEmails_(prop_('DIGEST_EMAILS', ''), 10).list;
+        const msk = this.mskParts_();
+        let em;
+        try {
+          em = this.sendEmail_(d.title, d.text);
+        } catch (err) {
+          const msg = String(err && err.message || 'Ошибка MailApp');
+          this.appendLog_({
+            kind: lbl,
+            contractor: 'Руководство / Портфель',
+            email: list.join(', '),
+            status: 'Ошибка отправки',
+            key: 'DIGEST|' + kind.toUpperCase() + '|' + msk.dateStr,
+            details: msg,
+            source: who
+          });
+          bumpData_();
+          try { Audit.log(a, lbl, 'DIGEST', 'ошибка', '', msg.slice(0, 200)); } catch (e) {}
+          result = { mode: mode, sent: 0, skipped: 0, errors: 1, recipients: 0, reason: msg, preview: d.title };
+          return { result: result, ecosystem: this.ecosystem(a, { nocache: true }) };
+        }
+        this.appendLog_({
+          kind: lbl,
+          contractor: 'Руководство / Портфель',
+          email: list.join(', '),
+          status: em.ok ? 'Отправлено' : 'Пропущено (нет email)',
+          key: 'DIGEST|' + kind.toUpperCase() + '|' + msk.dateStr,
+          details: em.ok ? ('Получателей: ' + em.recipients) : String(em.reason || 'Не указан email'),
+          source: who
+        });
+        bumpData_();
+        try { Audit.log(a, lbl, 'DIGEST', 'отправка', '', em.ok ? ('получателей: ' + em.recipients) : String(em.reason || 'пропущено')); } catch (e) {}
+        result = { mode: mode, sent: em.ok ? 1 : 0, skipped: em.ok ? 0 : 1, errors: 0, recipients: em.recipients || 0, reason: em.reason || '', preview: d.title };
+      }
     } else {
       result = this.runDailyDeadline(true, who, opts);
     }
@@ -1182,9 +1251,40 @@ const Notifications = {
   },
   sendIfEnabled: function (kind) {
     if (!propBool_('DIGEST_ENABLED', false)) return { skipped: true, reason: 'DIGEST_ENABLED != true' };
-    const d = this.buildDigest_(kind || 'evening');
-    const em = this.sendEmail_(d.title, d.text);
-    Log.act(null, 'DIGEST_' + String(kind || 'evening').toUpperCase(), JSON.stringify({ em: em.ok || em.skipped }));
+    const k = kind === 'morning' ? 'morning' : 'evening';
+    const lbl = k === 'morning' ? 'Утренний дайджест' : 'Вечерний дайджест';
+    const list = this.parseEmails_(prop_('DIGEST_EMAILS', ''), 10).list;
+    const msk = this.mskParts_();
+    const d = this.buildDigest_(k);
+    let em;
+    try {
+      em = this.sendEmail_(d.title, d.text);
+      try {
+        this.appendLog_({
+          kind: lbl,
+          contractor: 'Руководство / Портфель',
+          email: list.join(', '),
+          status: em.ok ? 'Отправлено' : 'Пропущено (нет email)',
+          key: 'DIGEST|' + k.toUpperCase() + '|' + msk.dateStr,
+          details: em.ok ? ('Получателей: ' + em.recipients) : String(em.reason || 'Не указан email'),
+          source: k === 'morning' ? 'Авто-триггер 06:00 МСК' : 'Авто-триггер 19:00 МСК'
+        });
+      } catch (le) {}
+    } catch (err) {
+      em = { ok: false, error: String(err && err.message || 'Ошибка MailApp') };
+      try {
+        this.appendLog_({
+          kind: lbl,
+          contractor: 'Руководство / Портфель',
+          email: list.join(', '),
+          status: 'Ошибка отправки',
+          key: 'DIGEST|' + k.toUpperCase() + '|' + msk.dateStr,
+          details: em.error,
+          source: k === 'morning' ? 'Авто-триггер 06:00 МСК' : 'Авто-триггер 19:00 МСК'
+        });
+      } catch (le) {}
+    }
+    Log.act(null, 'DIGEST_' + k.toUpperCase(), JSON.stringify({ em: em.ok || em.skipped || false, err: em.error || '' }));
     return { email: em };
   }
 };

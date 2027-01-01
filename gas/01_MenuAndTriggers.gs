@@ -67,14 +67,18 @@ function installManagedTriggersQuiet_() {
   });
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const created = ['dailyMorningRoutine', 'rebuildVorTotalsNow', 'eveningDigestTrigger', 'dailyDeadlineTrigger', 'weeklyDeadlineTrigger', 'onEditTrigger', 'onChangeTrigger'];
-  ScriptApp.newTrigger('dailyMorningRoutine').timeBased().everyDays(1).atHour(6).create();
+  const withTz = b => {
+    try { return (b && typeof b.inTimezone === 'function') ? b.inTimezone('Europe/Moscow') : b; }
+    catch (e) { return b; }
+  };
+  withTz(ScriptApp.newTrigger('dailyMorningRoutine').timeBased().everyDays(1).atHour(6)).create();
   ScriptApp.newTrigger('rebuildVorTotalsNow').timeBased().everyHours(2).create();
-  ScriptApp.newTrigger('eveningDigestTrigger').timeBased().everyDays(1).atHour(19).create();
-  ScriptApp.newTrigger('dailyDeadlineTrigger').timeBased().everyDays(1).atHour(20).create();
-  ScriptApp.newTrigger('weeklyDeadlineTrigger').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(10).create();
+  withTz(ScriptApp.newTrigger('eveningDigestTrigger').timeBased().everyDays(1).atHour(19)).create();
+  withTz(ScriptApp.newTrigger('dailyDeadlineTrigger').timeBased().everyDays(1).atHour(20)).create();
+  withTz(ScriptApp.newTrigger('weeklyDeadlineTrigger').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(10)).create();
   ScriptApp.newTrigger('onEditTrigger').forSpreadsheet(ss).onEdit().create();
   ScriptApp.newTrigger('onChangeTrigger').forSpreadsheet(ss).onChange().create();
-  return { ok: true, installed: created.length, handlers: created };
+  return { ok: true, installed: created.length, handlers: created, tz: 'Europe/Moscow' };
 }
 
 function setupTriggers() {

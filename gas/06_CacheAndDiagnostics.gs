@@ -103,10 +103,10 @@ const mode=String(p.mode||'all'),ss=DAL.ss();let removed=0;
 if(!sh||sh.getLastRow()<2)return;
 if(mode==='all'){const c=sh.getLastRow()-1;sh.deleteRows(2,c);removed+=c}
 else{const days=Math.max(1,parseInt(p.olderThanDays,10)||CONFIG.KEEP_LOGS),cut=shift_(today_(),-days);
-const vals=sh.getRange(2,1,sh.getLastRow()-1,1).getDisplayValues();
-let k=0;
-while(k<vals.length){const d=ruDate_(String(vals[k][0]||'').slice(0,10));if(d&&days_(d,cut)<0)break;k++}
-if(k>0){sh.deleteRows(2,k);removed+=k}}});
+const lastRow=sh.getLastRow(),width=Math.max(1,sh.getLastColumn()),rows=sh.getRange(2,1,lastRow-1,width).getValues(),keep=[];
+let shRem=0;
+rows.forEach(row=>{const v=row[0],ds=v instanceof Date?Utilities.formatDate(v,CONFIG.TZ,CONFIG.DF):String(v||'').slice(0,10),dd=ruDate_(ds);if(dd&&days_(dd,cut)>0)shRem++;else keep.push(row)});
+if(shRem>0){sh.getRange(2,1,lastRow-1,width).clearContent();if(keep.length)sh.getRange(2,1,keep.length,width).setValues(keep);removed+=shRem}}});
 SpreadsheetApp.flush();bumpData_();
 Audit.log(a,'Логи',mode,'очистка','','удалено записей: '+removed);
 return{success:true,removed:removed,admin:Auth.list()}})},
@@ -130,12 +130,10 @@ const Cleanup={
 run:function(){const removed={logs:0,idem:0,audit:0,tails:0,orphans:0},ss=DAL.ss(),cut=shift_(today_(),-CONFIG.KEEP_LOGS);
 [[CONFIG.SHEETS.LOGS,'logs'],[CONFIG.SHEETS.AUDIT,'audit'],[CONFIG.SHEETS.IDEM,'idem']].forEach(cfg=>{
 const sh=ss.getSheetByName(cfg[0]);if(!sh||sh.getLastRow()<2)return;
-const vals=sh.getRange(2,1,sh.getLastRow()-1,1).getValues();
+const lastRow=sh.getLastRow(),width=Math.max(1,sh.getLastColumn()),rows=sh.getRange(2,1,lastRow-1,width).getValues(),keep=[];
 let n=0;
-while(n<vals.length){const v=vals[n][0],
-d=v instanceof Date?Utilities.formatDate(v,CONFIG.TZ,CONFIG.DF):String(v||'').slice(0,10);
-const dd=ruDate_(d);if(dd&&days_(dd,cut)<0)break;n++}
-if(n>0){sh.deleteRows(2,n);removed[cfg[1]]=n}});
+rows.forEach(row=>{const v=row[0],d=v instanceof Date?Utilities.formatDate(v,CONFIG.TZ,CONFIG.DF):String(v||'').slice(0,10),dd=ruDate_(d);if(dd&&days_(dd,cut)>0)n++;else keep.push(row)});
+if(n>0){sh.getRange(2,1,lastRow-1,width).clearContent();if(keep.length)sh.getRange(2,1,keep.length,width).setValues(keep);removed[cfg[1]]=n}});
 const rep=ss.getSheetByName(CONFIG.SHEETS.REPORT);
 if(rep){const sp=spans_(rep);
 if(sp.length){const le=sp[sp.length-1].spanEnd,lr=rep.getLastRow();
@@ -238,6 +236,23 @@ DashCache.set(a,date,d)}
 d.user=userObject_(a);d.syncVersion=dataVer_()+'.'+authVer_();
 try{d.admin=P.can_admin_users?Auth.list():null}catch(e){d.admin=null;d.adminError=String(e.message)}
 return d}
+function systemStatus_(a){devOnly_(a);
+const ss=DAL.ss(),msk=Notifications.mskParts_(),tr=Notifications.triggerHealth_();
+const cnt=n=>{try{const sh=ss.getSheetByName(n);return sh?Math.max(0,sh.getLastRow()-1):0}catch(e){return 0}};
+const sheets={report:cnt(CONFIG.SHEETS.REPORT),summary:cnt(CONFIG.SHEETS.SUMMARY),finance:cnt(CONFIG.SHEETS.FINANCE),
+weekly:cnt(CONFIG.SHEETS.WEEKLY),tokens:Math.max(0,cnt(CONFIG.SHEETS.TOKENS)-1),logs:cnt(CONFIG.SHEETS.LOGS),
+audit:cnt(CONFIG.SHEETS.AUDIT),notifLog:cnt(CONFIG.SHEETS.NOTIF_LOG),ctrEmails:cnt(CONFIG.SHEETS.CTR_EMAILS),
+vorAgg:cnt(CONFIG.SHEETS.VOR_AGG),uiDict:cnt(CONFIG.SHEETS.UI_DICT),notes:cnt(CONFIG.SHEETS.NOTES),
+deviations:cnt(CONFIG.SHEETS.DEV),photos:cnt(CONFIG.SHEETS.PHOTO_IDX)};
+let quotaLeft=null;try{quotaLeft=MailApp.getRemainingDailyQuota()}catch(e){}
+let eco=null;try{eco=Notifications.ecosystem(a,{nocache:false})}catch(e){}
+let usersCount=0,activeUsersCount=0;try{const ul=(Auth.list().users||[]);usersCount=ul.length;activeUsersCount=ul.filter(u=>u.status==='Активен').length}catch(e){}
+let formsCount=0;try{formsCount=(Forms.list().forms||[]).length}catch(e){}
+let ssUrl='';try{ssUrl=ss.getUrl()||''}catch(e){}
+return{appVersion:APP_VERSION,dataVer:dataVer_(),authVer:authVer_(),syncVersion:dataVer_()+'.'+authVer_(),
+tz:CONFIG.TZ,mskDate:msk.dateStr,mskTime:msk.hhmm,mskFull:msk.dateStr+' '+msk.hhmmss,
+quotaLeft:quotaLeft,triggers:tr,sheets:sheets,notifStats:eco?eco.stats:null,notifSettings:eco?eco.settings:null,
+usersCount:usersCount,activeUsersCount:activeUsersCount,formsCount:formsCount,spreadsheetUrl:ssUrl}}
 const WRITE_ACTIONS=['saveConclusion','submitDailyReport','uploadReportPhoto','updateReportRow','updateRegistryItem',
 'updateFinanceItem','finOpSave','finOpStatus','saveNote','saveUi','finOpDelete','initCalculations','saveVor','fixWeek','submitWeeklyReport','updateWeeklyReport','adminCreateUser',
 'adminToggleUser','adminUpdatePermissions','adminRotateToken','adminCreateContractor','adminUpdateContractor',
@@ -254,7 +269,7 @@ if(WRITE_ACTIONS.indexOf(action)>=0&&!RateLimiter.checkWrite_(token))
 return fail_('Слишком много записей за минуту. Подождите немного.');
 const quiet=['getDashboard','refresh','getSyncState','getVorVersion','getReportWindow','reportsIndex','getReportDay',
 'photoData','getContractorContext','getPreviousDayTemplate','getPortfolio','getWeeklyForms','vorTotals','bootstrap',
-'getNotificationEcosystem'].indexOf(action)>=0;
+'getNotificationEcosystem','adminSystemStatus'].indexOf(action)>=0;
 const a=Auth.auth(token,action,quiet);
 if(!a.valid)throw new Error(a.reason||'Доступ запрещён.');
 const need=x=>Auth.need(a,x);let data;
@@ -333,7 +348,8 @@ case 'purgeAudit':devOnly_(a);data=Purge.audit(a,p);break;
 case 'purgeNotifLog':devOnly_(a);data=Notifications.purgeLogs(a,p);break;
 case 'indexDrive':devOnly_(a);data=Drive.indexLinks();break;
 case 'indexPhotos':devOnly_(a);data=Drive.indexPhotos();break;
-case 'adminFlushCache':devOnly_(a);bumpData_();bumpAuth_();cDel_('ui_dict');cDel_('notes_raw');{let vorSh=0;try{vorSh=VOR.rebuildTotals(a).sheets||0}catch(e){}try{Audit.log(a,'Кэш и ВОР','SYSTEM','сброс','','Агрегаты ВОР: '+vorSh)}catch(e){}data={success:true,flushed:true,vorSheets:vorSh,syncVersion:dataVer_()+'.'+authVer_()}}break;
+case 'adminSystemStatus':devOnly_(a);data=systemStatus_(a);break;
+case 'adminFlushCache':devOnly_(a);bumpData_();bumpAuth_();cDel_('ui_dict');cDel_('notes_raw');cDel_('vor_totals');{let vorSh=0,vorErr='';try{vorSh=VOR.rebuildTotals(a).sheets||0}catch(e){vorErr=String(e&&e.message||e)}try{Audit.log(a,'Кэш и ВОР','SYSTEM','сброс','','Агрегаты ВОР: '+vorSh+(vorErr?' (ошибка: '+vorErr+')':''))}catch(e){}data={success:true,flushed:true,vorSheets:vorSh,vorError:vorErr,syncVersion:dataVer_()+'.'+authVer_()}}break;
 case 'adminInstallTriggers':devOnly_(a);{const tr=installManagedTriggersQuiet_();try{Audit.log(a,'Триггеры МСК','SYSTEM','установка','',String(tr.installed))}catch(e){}data={success:true,installed:tr.installed,handlers:tr.handlers,triggers:Notifications.triggerHealth_(),ecosystem:Notifications.ecosystem(a,{nocache:true})}}break;
 case 'adminSelfTest':devOnly_(a);data=selfTest_(a);break;
 default:throw new Error('Неизвестное действие API: '+action)}
@@ -733,14 +749,33 @@ try{
   const tr=installManagedTriggersQuiet_();
   try{Purge.weeklyRow(A('CONTRACTOR'),{rowNumber:2})}catch(e){nonDevW=true}
   try{Notifications.purgeLogs(A('DIRECTOR'),{mode:'all'})}catch(e){nonDevL=true}
-  try{apiDispatch({action:'adminInstallTriggers',token:'non_dev_tok'});}catch(e){}
-  nonDevT=apiDispatch.toString().indexOf("case 'adminInstallTriggers':devOnly_(a)")>=0&&apiDispatch.toString().indexOf("case 'adminFlushCache':devOnly_(a)")>=0;
+  const resTok=apiDispatch({action:'adminInstallTriggers',token:'non_dev_tok'});
+  const nonDevApi=!!resTok&&resTok.success===false;
+  nonDevT=nonDevApi&&apiDispatch.toString().indexOf("case 'adminInstallTriggers':devOnly_(a)")>=0&&apiDispatch.toString().indexOf("case 'adminFlushCache':devOnly_(a)")>=0;
   return badEmailErr&&digOk&&tr&&tr.ok===true&&tr.installed===7&&nonDevW&&nonDevL&&nonDevT;
 }finally{
   if(prevSet===null)props.deleteProperty(NOTIF_SETTINGS_PROP_);else props.setProperty(NOTIF_SETTINGS_PROP_,prevSet);
   if(prevDigEn===null)props.deleteProperty('DIGEST_ENABLED');else props.setProperty('DIGEST_ENABLED',prevDigEn);
   if(prevDigEm===null)props.deleteProperty('DIGEST_EMAILS');else props.setProperty('DIGEST_EMAILS',prevDigEm);
 }});
+add('98 Мониторинг adminSystemStatus (7/7 триггеров), защита дайджеста и безопасная очистка карт',()=>{
+let nonDevSys=false;
+try{systemStatus_(A('CONTRACTOR'))}catch(e){nonDevSys=true}
+const st=systemStatus_(A('DEV_ROOT'));
+const th=st&&st.triggers&&st.triggers.handlers||{};
+const all7=['dailyMorningRoutine','rebuildVorTotalsNow','eveningDigestTrigger','dailyDeadlineTrigger','weeklyDeadlineTrigger','onEditTrigger','onChangeTrigger'].every(h=>typeof th[h]==='boolean');
+const hasSheets=!!(st&&st.sheets&&typeof st.sheets.report==='number'&&typeof st.sheets.notifLog==='number');
+const props=PropertiesService.getScriptProperties(),prevDigEn=props.getProperty('DIGEST_ENABLED');
+let digDisOk=false;
+try{
+  props.setProperty('DIGEST_ENABLED','false');
+  const rd=Notifications.runManual(A('DEV_ROOT'),{mode:'digest_evening'});
+  digDisOk=!!(rd&&rd.result&&rd.result.disabledByDev===true);
+}finally{
+  if(prevDigEn===null)props.deleteProperty('DIGEST_ENABLED');else props.setProperty('DIGEST_ENABLED',prevDigEn);
+}
+const purgeSafe=Notifications.purgeLogs.toString().indexOf('days_(d, cut) > 0')>=0&&Purge.logs.toString().indexOf('days_(dd,cut)>0')>=0;
+return nonDevSys&&!!st&&st.appVersion===APP_VERSION&&all7&&hasSheets&&digDisOk&&purgeSafe});
 const passed=cases.filter(c=>c.ok).length,
 report={time:now_(),total:cases.length,passed:passed,failed:cases.length-passed,cases:cases};
 try{const sh=DAL.sheet(CONFIG.SHEETS.TEST,['Проверка','Результат','Детали','Время']);sh.clear();

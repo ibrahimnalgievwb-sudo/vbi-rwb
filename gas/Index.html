@@ -822,7 +822,90 @@ a{color:#111!important;text-decoration:none!important}
 .eco-strip i.ok{background:var(--ok)}.eco-strip i.partial{background:var(--wa)}.eco-strip i.miss{background:var(--bad)}
 .eco-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .eco-mobile-cards{display:none;flex-direction:column;gap:8px}
-@media(max-width:768px){.eco-rules{grid-template-columns:1fr}.eco-desk-tbl{display:none}.eco-mobile-cards{display:flex}#bCtrEmail span:not(.eco-dot){display:none}}
+@media(max-width:768px){.eco-rules{grid-template-columns:1fr}.eco-desk-tbl{display:none}.eco-mobile-cards{display:flex}#bCtrEmail span:not(.eco-dot){display:none}#bDevHub span:not(.eco-dot){display:none}}
+/* v99.3 Developer Control Center (#mDevHub) */
+.dh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-bottom:10px}
+.dh-card{background:var(--s2);border:1px solid var(--ln);border-radius:var(--rad);padding:10px 12px}
+.dh-card-h{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;font-size:12px;font-weight:700}
+.dh-trig-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px}
+.dh-trig{background:var(--s2);border:1px solid var(--ln);border-radius:9px;padding:8px 10px;font-size:11.5px}
+.dh-trig.miss{border-color:color-mix(in srgb,var(--bad) 45%,var(--ln));background:color-mix(in srgb,var(--bad) 6%,var(--s2))}
+.dh-sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px}
+.dh-sh{background:var(--s);border:1px solid var(--ln);border-radius:8px;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px}
+.dh-sh b{font-family:var(--mono);font-size:12.5px}
+.dh-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.dh-act{display:flex;flex-direction:column;gap:6px;background:var(--s2);border:1px solid var(--ln);border-radius:var(--rad);padding:10px 12px}
+.dh-act p{margin:0;font-size:11.5px;color:var(--mu);line-height:1.4;flex:1}
+.dh-ico-t{display:inline-flex;align-items:center;gap:6px}.dh-ico-t .ic{width:14px;height:14px;color:var(--acc);flex:0 0 14px}
+.mobgrid .btn .ic{width:14px;height:14px;flex:0 0 14px;opacity:.85}
+.dh-card{transition:border-color .14s ease,box-shadow .14s ease}.dh-card:hover,.dh-act:hover,.dh-trig:hover{border-color:var(--ln2)}
+.dh-act b{display:inline-flex;align-items:center;gap:6px;font-size:12.5px}
+/* v99.4 All-Device Mobile & Tablet Polish */
+#pvBar{position:relative;z-index:20}
+@media(max-width:768px){
+  .mast{gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 9px}
+  .mast-l{flex:1 1 100%;min-width:0}
+  .mast-t{min-width:0;flex:1 1 auto}
+  .mast-t h1{font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mast-r{width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-start}
+  .mast-r .state{padding:5px 8px;font-size:9.5px;min-height:34px;order:0}
+  .mast-r #bDaily{flex:1 1 150px;min-width:0;min-height:40px;padding:7px 12px;font-size:13px;justify-content:center;order:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mast-r #bCtrEmail,.mast-r #bDevHub,.mast-r #bNotifHub,.mast-r .btn.ico{min-width:40px;min-height:40px;width:40px;height:40px;padding:0;flex:0 0 40px;justify-content:center;order:2}
+  .mast-r #bCtrEmail span:not(.eco-dot),.mast-r #bDevHub span:not(.eco-dot){display:none}
+  .mast-r #bPres{display:none!important}
+  .mast-r .btn.ico[data-act="refresh"]{order:3}
+  .mast-r #bCfg{order:4}
+  .mast-r .btn.ico[data-act="palette"]{order:5}
+  .eco-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}
+  .eco-kpis .kpi{padding:10px 11px}
+  .eco-kpis .kpi .v{font-size:17px}
+  .eco-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:6px;padding:2px 0 8px;margin-bottom:10px}
+  .eco-tabs::-webkit-scrollbar{display:none}
+  .eco-tabs .btn{flex:0 0 auto;white-space:nowrap;min-height:38px;padding:7px 12px;font-size:12px}
+  .dh-grid,.dh-trig-grid,.dh-actions{grid-template-columns:1fr;gap:8px}
+  .dh-sheets{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .dh-sh{min-width:0;padding:8px 9px;font-size:11.5px}
+  .dh-sh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dh-card,.dh-act,.dh-trig{min-width:0;padding:11px 12px}
+  .dh-card-h{flex-wrap:wrap;gap:6px 10px;align-items:center}
+  .dh-act .btn,.dh-card .btn{min-height:40px}
+  .mhead{gap:8px;align-items:flex-start}
+  .mhead>div:first-child{min-width:0;flex:1 1 auto}
+  .mhead>div:last-child,.mhead>.btn{flex-shrink:0}
+  .mtitle{font-size:17.5px;line-height:1.18}
+  .mhead .sub{font-size:11.5px;line-height:1.35}
+  .tools select,.tools input[type="text"],.tools input[type="date"]{max-width:100%!important;width:100%!important;flex:1 1 100%!important}
+  .tools>.btn,.tools>button{flex:1 1 auto;min-height:40px}
+  .vsavebar,.bulkfloat{left:10px;right:54px;transform:none;width:auto;bottom:calc(68px + env(safe-area-inset-bottom));border-radius:14px;padding:8px 10px;gap:6px}
+  .vsavebar .btn,.bulkfloat .btn{flex:1 1 auto;min-height:38px;font-size:12px;padding:6px 10px}
+  .pv-inner,#pvBar>div{flex-wrap:wrap!important;gap:6px 8px!important;padding:8px 12px!important}
+  .pv-inner .btn,#pvBar .btn{min-height:36px}
+  .mobgrid{grid-template-columns:1fr 1fr;gap:8px}
+  .mobgrid .btn{min-height:46px;padding:8px 11px;font-size:12.5px;justify-content:flex-start;text-align:left;gap:7px;line-height:1.25}
+  .mfoot{gap:7px;padding-top:9px}
+  .mfoot>.sub{width:100%;font-size:11px;line-height:1.35}
+  .mfoot>div{width:100%;display:flex;gap:7px;flex-wrap:wrap}
+  .mfoot .btn{min-height:44px;flex:1 1 calc(50% - 4px);justify-content:center}
+  .eco-rule{padding:11px 12px}
+  .fld label{font-size:10px;letter-spacing:.07em}
+  .bs,.whor,.state,.ni .ct,.seg button,.val{font-size:9.5px}
+  .tw{border-radius:10px}
+  .tw table{font-size:12.5px}
+  .tw th,.tw td{padding:9px 10px}
+}
+@media(max-width:480px){
+  .mast-r #bCfg,.mast-r .btn.ico[data-act="palette"]{display:none}
+  .mast-r .state{display:none}
+  .mast-r #bDaily{flex:1 1 auto;font-size:13px}
+  .dh-sheets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modal{padding:13px 12px calc(10px + env(safe-area-inset-bottom))}
+  .mfoot .btn{flex:1 1 100%}
+  .mfoot>div .btn{flex:1 1 calc(50% - 4px)}
+}
+@media(max-width:359px){
+  .eco-kpis,.dh-sheets,.mobgrid{grid-template-columns:1fr}
+  .mast-r #bDaily{font-size:12px;padding:7px 8px}
+}
 @media print{.mic-btn,.scrim{display:none!important}.entry,.fcard,.vcard,.pf-group{content-visibility:visible!important}}
 </style></head>
 <body class="zebra pin nogrid nograin">
@@ -850,6 +933,7 @@ a{color:#111!important;text-decoration:none!important}
 <div class="mast-r">
 <span class="state" id="state"><span class="d"></span><span id="stateT">Загрузка</span></span>
 <button class="btn sm" id="bCtrEmail" data-act="ctremail" title="Email для напоминаний (20:00 и Пн 10:30 МСК)" style="display:none"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg><span>Мой Email</span><span class="eco-dot" id="bCtrEmailDot" style="display:none"></span></button>
+<button class="btn sm" id="bDevHub" data-act="devhub" title="Панель управления и мониторинга разработчика (DEV_ROOT)" style="display:none"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"><path d="M3 18h18M4 8l4 4 4-7 4 7 4-4-2 10H6z"/></svg><span>Разработчик</span><span class="eco-dot" id="bDevHubDot" style="display:none"></span></button>
 <button class="btn ico" id="bNotifHub" data-act="notifhub" title="Уведомления и прогресс подрядчиков" style="display:none"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
 <button class="btn pri edit" id="bDaily" data-act="daily"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>Отчёт за смену</button>
 <button class="btn ico" data-act="refresh" title="Обновить (R)"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg></button>
@@ -1151,13 +1235,27 @@ a{color:#111!important;text-decoration:none!important}
 <button type="button" class="btn danger sm" data-act="uireset">Сбросить все правки</button>
 <button type="button" class="btn" data-act="close" data-m="mUiEditor">Закрыть</button>
 </div></div></div>
+<div class="scrim" id="mDevHub"><div class="modal wide" style="max-width:1100px">
+<div class="mhead"><div><div class="mtitle">Панель контроля разработчика</div><div class="sub" id="dhSub">Единый центр мониторинга, триггеров МСК, рассылок, ролей и обслуживания (только DEV_ROOT)</div></div><div style="display:flex;gap:6px;align-items:center"><button type="button" class="btn sm" data-act="dhrefresh" title="Обновить живые метрики сервера">Обновить</button><button class="btn sm ico" data-act="close" data-m="mDevHub" aria-label="Закрыть">✕</button></div></div>
+<div class="mbody">
+<div class="eco-kpis" id="dhKpis"></div>
+<div class="eco-tabs" id="dhTabs"></div>
+<div id="dhBody"></div>
+</div>
+<div class="mfoot" style="justify-content:space-between;flex-wrap:wrap;gap:7px">
+<div class="sub" id="dhFootNote">DEV_ROOT · 0 ₽ стек (Google Таблицы + Apps Script + MailApp, без VPN)</div>
+<div style="display:flex;gap:7px;flex-wrap:wrap">
+<a class="btn sm" id="dhSheetLink" href="#" target="_blank" rel="noopener" style="display:none">Открыть таблицу</a>
+<button type="button" class="btn sm" data-act="notifhub">Центр уведомлений</button>
+<button type="button" class="btn" data-act="close" data-m="mDevHub">Закрыть</button>
+</div></div></div></div>
 <div class="scrim" id="mMobMenu"><div class="modal" style="max-width:460px">
 <div class="mhead"><div><div class="mtitle">Навигация и инструменты</div><div class="sub" id="mobWho">—</div></div><button class="btn sm ico" data-act="close" data-m="mMobMenu" aria-label="Закрыть">✕</button></div>
 <div class="mbody"><div class="caps" style="margin-bottom:7px">Все разделы</div><div class="mobgrid" id="mobTabs" style="margin-bottom:14px"></div><div class="caps" style="margin-bottom:7px">Инструменты</div><div class="mobgrid">
 <button class="btn" data-act="mobact" data-sub="totop">↑ Наверх страницы</button>
 <button class="btn" id="mobBtnDaily" data-act="mobact" data-sub="daily">+ Отчёт за смену</button>
 <button class="btn" id="mobBtnEmail" data-act="mobact" data-sub="ctremail">✉ Email для уведомлений</button>
-<button class="btn" id="mobBtnEco" data-act="mobact" data-sub="notifhub">🔔 Уведомления и прогресс</button>
+<button class="btn" id="mobBtnEco" data-act="mobact" data-sub="notifhub"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>Уведомления и прогресс</button>
 <button class="btn" id="mobBtnVor" data-act="mobact" data-sub="vor">▦ Сметы (факт)</button>
 <button class="btn" data-act="mobact" data-sub="theme">◐ Сменить тему</button>
 <button class="btn" data-act="mobact" data-sub="hints">? Подсказки</button>
@@ -1165,16 +1263,17 @@ a{color:#111!important;text-decoration:none!important}
 <button class="btn" data-act="mobact" data-sub="tour">◎ Экскурсия</button>
 <button class="btn" data-act="mobact" data-sub="keys">⌨ Горячие клавиши</button>
 <button class="btn" data-act="mobact" data-sub="palette">⌕ Команды</button>
+<button class="btn" id="mobBtnDevHub" data-act="mobact" data-sub="devhub" style="display:none"><svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18M4 8l4 4 4-7 4 7 4-4-2 10H6z"/></svg>Панель разработчика</button>
 <button class="btn" id="mobBtnSelf" data-act="mobact" data-sub="selftest">✓ Самотест</button>
 <button class="btn" id="mobBtnUi" data-act="mobact" data-sub="uieditor" style="display:none">✎ Редактор окон и текста</button>
 </div></div></div></div>
 <div class="pal" id="pal"><div class="palbox"><input type="text" id="palInput" placeholder="Команда, раздел, подрядчик…" autocomplete="off"><div class="pallist" id="palList"></div></div></div>
 <div class="tour" id="tour"><div class="tourhole" id="tourhole"></div><div class="tourcard" id="tourcard"></div></div>
-<div class="lb" id="lb"><button class="btn lbx ico" data-act="lbclose">✕</button><button class="btn lbd ico" id="lbdel" data-act="lbdel" style="display:none"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button><button class="btn lbp" data-act="lbprev">‹</button><div class="lbwrap" id="lbwrap"><div class="phstage" style="position:relative;inset:auto;width:min(1140px,calc(100vw - 140px));height:min(70vh,820px)"><img id="lbimg" alt="Фото" decoding="async"></div><div id="lbstate" class="vstate" style="position:static"></div><div id="lbmeta"></div><div id="lbcap"></div></div><button class="btn lbn" data-act="lbnext">›</button></div>
+<div class="lb" id="lb"><button class="btn lbx ico" data-act="lbclose" aria-label="Закрыть просмотр" title="Закрыть">✕</button><button class="btn lbd ico" id="lbdel" data-act="lbdel" style="display:none" aria-label="Удалить фото" title="Удалить фото"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button><button class="btn lbp" data-act="lbprev" aria-label="Предыдущее фото" title="Предыдущее фото">‹</button><div class="lbwrap" id="lbwrap"><div class="phstage" style="position:relative;inset:auto;width:min(1140px,calc(100vw - 140px));height:min(70vh,820px)"><img id="lbimg" alt="Фото" decoding="async"></div><div id="lbstate" class="vstate" style="position:static"></div><div id="lbmeta"></div><div id="lbcap"></div></div><button class="btn lbn" data-act="lbnext" aria-label="Следующее фото" title="Следующее фото">›</button></div>
 <div class="show" id="show">
 <div class="showtop"><b class="serif" style="font-size:18px;font-weight:600">Портфолио фотоотчётов</b><span class="mk" id="showcount" style="color:#fff;border-color:rgba(255,255,255,.28)">0 / 0</span><div style="flex:1"></div>
-<button class="btn sm" data-act="pfplay" id="pfplay">Автопоказ</button><a class="btn sm" id="showopen" target="_blank" rel="noopener">Оригинал</a><button class="btn sm" id="showdel" data-act="pfdel" style="display:none">Удалить</button><button class="btn sm ico" data-act="pfclose">✕</button></div>
-<div class="showbody" id="showbody"><div class="phstage"><img id="showimg" alt="Слайд" decoding="async"></div><div id="showstate" class="vstate"></div><button class="shownav p" data-act="pfprev">‹</button><button class="shownav n" data-act="pfnext">›</button></div>
+<button class="btn sm" data-act="pfplay" id="pfplay">Автопоказ</button><a class="btn sm" id="showopen" target="_blank" rel="noopener">Оригинал</a><button class="btn sm" id="showdel" data-act="pfdel" style="display:none">Удалить</button><button class="btn sm ico" data-act="pfclose" aria-label="Закрыть показ" title="Закрыть">✕</button></div>
+<div class="showbody" id="showbody"><div class="phstage"><img id="showimg" alt="Слайд" decoding="async"></div><div id="showstate" class="vstate"></div><button class="shownav p" data-act="pfprev" aria-label="Предыдущий слайд" title="Предыдущий слайд">‹</button><button class="shownav n" data-act="pfnext" aria-label="Следующий слайд" title="Следующий слайд">›</button></div>
 <div class="showinfo" id="showinfo"></div><div class="showstrip" id="showstrip"></div></div>
 <script>
 'use strict';
@@ -1219,7 +1318,7 @@ function press(btn,on,label){if(!btn)return;if(on){btn.dataset.lbl=btn.innerHTML
 var S={mode:'demo',user:null,preview:null,tab:'summary',contractors:[],journal:{},dayState:{},dateInfo:{},dates:[],date:TODAY,weekly:[],
 books:[],sheet:{book:'',name:''},vor:null,dirty:{},vorCache:{},vorTotals:{},accepted:{},ctx:null,ctxLoaded:false,
 finance:[],dev:[],photos:[],pfRows:[],pfShown:60,users:[],audit:[],forms:[],logs:[],built:{},need:{},loaded:{},
-ecosystem:null,nh:{tab:'progress',q:'',pf:'all',mf:'all',ms:'all'},
+ecosystem:null,nh:{tab:'progress',q:'',pf:'all',mf:'all',ms:'all'},dh:{tab:'monitor',status:null,loading:false},
 f:{sq:'',sState:'',sStage:'',jq:'',jCtr:'',fq:'',fObj:'',fCtr:'',fStage:'',dq:'',dCtr:'',pq:'',pObj:'',pCtr:'',pDs:'',aq:''},
 sort:{sum:{k:'prio',d:1},fin:{k:'sum',d:-1},vor:{k:'num',d:1}},view:{sum:'active',jr:'all',fin:'all',dev:'all'},
 saved:{sum:[],jr:[],fin:[]},viewMod:null,sel:{sum:new Set(),vor:new Set()},open:new Set(),
@@ -1244,9 +1343,11 @@ function isBoss(){return !!(S.user&&['DEV_ROOT','DIRECTOR'].indexOf(S.user.role)
 function isReadOnlyRole(){return !!(S.user&&['OBSERVER_1','OBSERVER_2'].indexOf(S.user.role)>=0)}
 function owns(c){return !!(S.user&&norm(c.ctr)===norm(S.user.scope||S.user.label))}
 function anytime(){return !!(S.user&&(isDev()||(S.user.role==='CONTRACTOR'&&S.user.perms.can_edit_daily_anytime)))}
+function syncPvCtrSel_(roleSelId,ctrSelId){var rs=$(roleSelId),cs=$(ctrSelId);if(!rs||!cs)return;var needScope=rs.value==='CONTRACTOR'||rs.value==='OBSERVER_2';cs.disabled=!needScope;cs.style.opacity=needScope?'1':'.45';cs.title=needScope?'Выберите подрядчика для предпросмотра':'Для этой роли область не ограничивается'}
 function startRolePreview_(role,scope){
 if(!realIsDev_())return;
 if(!S.preview)S.preview={origUser:JSON.parse(JSON.stringify(S.user)),origTab:S.tab,role:role,scope:scope};
+else{S.preview.role=role;S.preview.scope=scope}
 var pms=permsOff();
 var defKeys=role==='CONTRACTOR'?['can_view_reports','can_view_finance','can_submit_daily','can_submit_weekly','can_load_vor']:role==='OBSERVER_2'?['can_view_summary','can_view_reports','can_view_finance','presentation_mode']:role==='OBSERVER_1'?['can_view_summary','can_view_reports','can_view_finance']:['can_view_summary','can_view_reports','can_view_finance','presentation_mode','can_edit_conclusion'];
 defKeys.forEach(function(k){pms[k]=true});
@@ -1254,11 +1355,12 @@ var roleLabels={CONTRACTOR:'Подрядчик',OBSERVER_2:'Наблюдател
 var chosenCtr=(role==='CONTRACTOR'||role==='OBSERVER_2')?(scope||(S.contractors[0]?S.contractors[0].ctr:'')):'';
 S.user={label:(roleLabels[role]||role)+(chosenCtr?' · '+chosenCtr:''),role:role,roleLabel:'[Предпросмотр: '+(roleLabels[role]||role)+']',scope:chosenCtr,perms:pms,portfolio:role!=='CONTRACTOR'};
 var pv=$('pvBar');
-if(pv){pv.style.display='block';pv.innerHTML='<div class="banner acc" style="margin:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div>'+ic('crown')+'<b>Режим предпросмотра: '+esc(roleLabels[role]||role)+(chosenCtr?' ('+esc(chosenCtr)+')':'')+'</b> · отображение прав и ограничений роли без смены ссылки.</div><button type="button" class="btn sm pri" data-act="exitpreview">Вернуться в DEV_ROOT</button></div>'}
+if(pv){pv.style.display='block';pv.innerHTML='<div class="banner acc" style="margin:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div>'+ic('crown')+'<b>Режим предпросмотра: '+esc(roleLabels[role]||role)+(chosenCtr?' ('+esc(chosenCtr)+')':'')+'</b> · отображение прав и ограничений роли без смены ссылки.</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn sm" data-act="devhub">Панель разработчика</button><button type="button" class="btn sm pri" data-act="exitpreview">Вернуться в DEV_ROOT</button></div></div>'}
 $('whon').textContent=S.user.label;$('whor').textContent=S.user.roleLabel;$('whos').textContent=S.user.scope?'Подрядчик: '+S.user.scope:'Предпросмотр роли';$('avat').textContent=ROLE_TAG[role]||'ПР';
 $('bDaily').style.display=canDailyEdit()?'':'none';$('fab').style.display=canDailyEdit()?'':'none';$('bPres').style.display=S.user.perms.presentation_mode?'':'none';
 syncNotifIndicators_();navBuild();markAll();
 var al=allowed();if(al.indexOf(S.tab)<0)go(al[0]||'summary');else paint();
+if($('mDevHub')&&$('mDevHub').classList.contains('on'))renderDevHub_();
 toast('Предпросмотр роли: '+(roleLabels[role]||role),'info')}
 function exitRolePreview_(){
 if(!S.preview)return;
@@ -1267,7 +1369,9 @@ var pv=$('pvBar');if(pv){pv.style.display='none';pv.innerHTML=''}
 $('whon').textContent=S.user.label;$('whor').textContent=S.user.roleLabel;$('whos').textContent=S.user.scope?'Подрядчик: '+S.user.scope:'Полный доступ по роли';
 $('avat').textContent=((S.user.label||'—').split(/\s+/).slice(0,2).map(function(x){return x[0]||''}).join('').toUpperCase())||'—';
 $('bDaily').style.display=canDailyEdit()?'':'none';$('fab').style.display=canDailyEdit()?'':'none';$('bPres').style.display=S.user.perms.presentation_mode?'':'none';
-syncNotifIndicators_();navBuild();markAll();go(backTab);
+syncNotifIndicators_();navBuild();markAll();
+var al=allowed();go(al.indexOf(backTab)>=0?backTab:(al[0]||'summary'));
+if($('mDevHub')&&$('mDevHub').classList.contains('on'))renderDevHub_();
 toast('Возврат в режим полного управления DEV_ROOT','ok')}
 function canRegEdit(){return !!(S.user&&(isDev()||(!isReadOnlyRole()&&S.user.role!=='CONTRACTOR'&&S.user.perms.can_edit_registry)))}
 function canFinEdit(){return !!(S.user&&(isDev()||(!isReadOnlyRole()&&S.user.role!=='CONTRACTOR'&&S.user.perms.can_edit_finance)))}
@@ -1506,7 +1610,7 @@ case 'getPortfolio':return{items:S.photos,total:S.photos.length};
 case 'adminListUsers':return{users:S.users,logs:S.logs,trail:S.audit};
 case 'adminListForms':return{forms:S.forms};
 case 'adminDiscoverBook':return{id:p.spreadsheetId,title:'Книга смет',sheets:[{name:'НВК',supported:true,items:8,hasWeeks:true},{name:'НСС',supported:true,items:8,hasWeeks:true}]};
-case 'adminSelfTest':return{total:97,passed:97,failed:0,time:TODAY,cases:[{name:'Серверный самотест v99.2 (демо)',ok:true,info:'OK'}]};
+case 'adminSelfTest':return{total:98,passed:98,failed:0,time:TODAY,cases:[{name:'Серверный самотест v99.3 (демо)',ok:true,info:'OK'}]};
 case 'finOpStatus':return{id:p.id,status:p.status||'Оплачен'};
 case 'adminCreateContractor':return{created:[{role:'CONTRACTOR',link:'#ctr'},{role:'OBSERVER_2',link:'#obs'}]};
 case 'adminUpdatePermissions':var du=S.users.filter(function(x){return x.row===+p.rowNumber})[0],dp2={};try{dp2=JSON.parse(p.permissionsJson||'{}')}catch(e){}
@@ -1519,6 +1623,8 @@ return{applied:1,written:Math.max(1,Object.keys(p||{}).length-2),skipped:0,confl
 case 'adminCreateUser':case 'adminToggleUser':case 'adminRotateToken':return{ok:true};
 case 'highlightToday':return{painted:1,cleared:13,today:TODAY,dateColumnOnly:true};
 case 'updateReportRow':return{rowNumber:p.rowNumber||0,reportDate:p.date||TODAY,written:1,skipped:0,conflicts:[],overwritten:[],message:'Записано полей: 1',verified:true,row:{rowNumber:p.rowNumber||0,date:p.date||TODAY,contractor:'ИП Соловьёва',city:'СК Невинномысск',workType:'Тест',hasReport:true,scheduleMove:'в графике',workVolume:'13,2',workUnit:'м',workDescription:p.workDescription||'Тест'}};
+case 'submitWeeklyReport':var maxWkR=S.weekly.reduce(function(m,w){return Math.max(m,Number(w.rowNumber)||0)},12);return{success:true,rowNumber:maxWkR+1};
+case 'updateWeeklyReport':return{success:true,rowNumber:Number(p.rowNumber)||0,applied:1,written:1,skipped:0,conflicts:[]};
 case 'getNotificationEcosystem':return ecoScoped_();
 case 'saveContractorEmail':return demoSaveCtrEmail_(p);
 case 'runDeadlineNotifications':return demoRunDeadline_(p);
@@ -1527,8 +1633,13 @@ case 'saveNote':var nk=[p.ctr||'',p.obj||'',p.work||''].map(norm).join('|');S.no
 case 'saveUi':var uiD={};try{uiD=JSON.parse(localStorage.getItem('vbi_ui')||'{}')}catch(e){}if(p&&p.reset){uiD={}}else if(p&&p.from){if(!p.to)delete uiD[p.from];else uiD[p.from]=String(p.to).slice(0,1200)}try{localStorage.setItem('vbi_ui',JSON.stringify(uiD))}catch(e){}return{map:uiD};
 case 'purgeWeeklyRow':var rWk=+p.rowNumber;S.weekly=S.weekly.filter(function(x){return x.rowNumber!==rWk});return{success:true,rowNumber:rWk};
 case 'purgeNotifLog':if(!S.ecosystem)buildDemoEco_();var remL=S.ecosystem.logs.length;if(p.mode==='all')S.ecosystem.logs=[];else S.ecosystem.logs=S.ecosystem.logs.slice(-2);S.ecosystem.stats=ecoStatsCalc_(S.ecosystem.progress,S.ecosystem.logs,S.ecosystem.schedule.mskDate);return{success:true,removed:remL,ecosystem:ecoScoped_()};
-case 'adminFlushCache':S.vorTotalsReady=true;return{success:true,flushed:true,vorSheets:3,syncVersion:'99.2'};
-case 'adminInstallTriggers':if(!S.ecosystem)buildDemoEco_();S.ecosystem.triggers={dailyInstalled:true,weeklyInstalled:true,morningInstalled:true,eveningDigestInstalled:true,vorInstalled:true,totalManaged:7};return{success:true,installed:7,handlers:['dailyMorningRoutine','rebuildVorTotalsNow','eveningDigestTrigger','dailyDeadlineTrigger','weeklyDeadlineTrigger','onEditTrigger','onChangeTrigger'],triggers:S.ecosystem.triggers,ecosystem:ecoScoped_()};
+case 'adminSystemStatus':if(!realIsDev_())throw new Error('Доступ только для DEV_ROOT.');if(!S.ecosystem)buildDemoEco_();var dClk=mskClock_(),dTr=S.ecosystem.triggers||buildDemoEco_().triggers;
+return{appVersion:'v97',dataVer:99,authVer:3,syncVersion:'99.3',tz:'Europe/Moscow',mskDate:dClk.date,mskTime:dClk.time,mskFull:dClk.date+' '+dClk.full,
+quotaLeft:S.ecosystem.quotaLeft!=null?S.ecosystem.quotaLeft:96,triggers:dTr,
+sheets:{report:Object.keys(S.journal||{}).reduce(function(a,k){return a+(S.journal[k]||[]).length},0),summary:S.contractors.length,finance:S.finance.length,weekly:S.weekly.length,tokens:S.users.length,logs:S.logs.length,audit:S.audit.length,notifLog:(S.ecosystem.logs||[]).length,ctrEmails:(S.ecosystem.progress||[]).filter(function(x){return x.emailConfigured}).length,vorAgg:Object.keys(S.vorTotals||{}).length,uiDict:Object.keys(JSON.parse(lsG('vbi_ui')||'{}')).length,notes:Object.keys(S.notes||{}).length,deviations:S.dev.length,photos:S.photos.length},
+notifStats:S.ecosystem.stats,notifSettings:S.ecosystem.settings,usersCount:S.users.length,activeUsersCount:S.users.filter(function(u){return u.status==='Активен'}).length,formsCount:S.forms.length,spreadsheetUrl:''};
+case 'adminFlushCache':S.vorTotalsReady=true;return{success:true,flushed:true,vorSheets:Object.keys(S.vorTotals||{}).length||3,vorError:'',syncVersion:'99.3'};
+case 'adminInstallTriggers':if(!S.ecosystem)buildDemoEco_();S.ecosystem.triggers={dailyInstalled:true,weeklyInstalled:true,morningInstalled:true,eveningDigestInstalled:true,vorInstalled:true,onEditInstalled:true,onChangeInstalled:true,handlers:{dailyMorningRoutine:true,rebuildVorTotalsNow:true,eveningDigestTrigger:true,dailyDeadlineTrigger:true,weeklyDeadlineTrigger:true,onEditTrigger:true,onChangeTrigger:true},totalManaged:7,pendingExact:[],customCount:1};return{success:true,installed:7,handlers:['dailyMorningRoutine','rebuildVorTotalsNow','eveningDigestTrigger','dailyDeadlineTrigger','weeklyDeadlineTrigger','onEditTrigger','onChangeTrigger'],triggers:S.ecosystem.triggers,ecosystem:ecoScoped_()};
 case 'purgeLogs':return{removed:12};case 'purgeAudit':return{removed:S.audit.length};
 case 'indexDrive':case 'indexPhotos':return{done:true,found:24};
 default:return{applied:1,written:1,skipped:0,conflicts:[],ok:true}}}
@@ -1545,7 +1656,7 @@ if(Array.isArray(a.trail))S.audit=a.trail.map(function(t){return{time:t.time,aut
 if(Array.isArray(a.logs))S.logs=a.logs.map(function(l){return{time:l.time,user:l.user,role:l.role,action:l.action}})}
 function adoptForms(r){S.forms=((r&&r.forms)||[]).map(function(x){return{row:x.rowNumber,ctr:x.contractor,book:x.spreadsheetId,bookTitle:x.bookTitle,sheet:x.sheetName,status:x.status,available:x.available}})}
 function adoptLive(d){var u=d.user,keep=S.accepted||{};
-S.user={label:u.label,role:u.role,roleLabel:u.roleLabel,scope:u.contractorScope,perms:Object.assign(permsOff(),u.permissions||{}),portfolio:d.portfolioAllowed,myEmailMissing:!!u.myEmailMissing};
+S.user={label:u.label,role:u.role,roleLabel:u.roleLabel,scope:u.contractorScope,perms:Object.assign(permsOff(),u.permissions||{}),portfolio:d.portfolioAllowed,myEmailMissing:!!u.myEmailMissing,spreadsheetUrl:u.spreadsheetUrl||''};
 S.contractors=((d.summary||{}).rows||[]).map(function(r){var st=stateOf_(r.stage||r.state),ar=!!r.archive||isArchStage_(r.stage,r.currPctNum,r.notes);return{id:'c'+r.rowNumber,row:r.rowNumber,ctr:r.contractor,obj:r.objectName,work:r.workType,sum:r.contractSumNum,pct:r.currPctNum,diff:num(r.diffPct),start:r.startDate,end:r.endDate,extDate:r.extDate||'',stage:r.stage,state:st,ds:r.dsNumberLabel||((r.dsLinks||[])[0]||{}).label||'',daysLeft:ar?'':r.daysLeft,archive:ar,respVbi:r.respVbi||'',initiator:r.initiator||'',tenderSpec:r.tenderSpec||'',tenderStatus:r.tenderStatus||'',ctrContact:r.ctrContact||'',pen:r.penalties||{},accrued:r.accrued||0,paid:num(r.paidNum||0),perf:num(r.performedNum||0),closedSum:num(r.closedNum!=null?r.closedNum:r.performedNum||0),debt:num(r.debtNum||0),toPay:num(r.toPayNum||0),holdback20:num(r.idHoldback||0),payNote:r.payNote||'',overContract:r.overContract,forecast:r.forecast?{status:r.forecast.status,days:r.forecast.days,date:r.forecast.completionDate,var:r.forecast.varianceDays,method:r.forecast.method}:{status:'—'},dsLinks:r.dsLinks||[],photoLinks:r.photoLinks||[],idLinks:r.idLinks||[],commonLinks:r.commonLinks||[],notes:r.notes,silent:0,trend:[0,1,2,3,4,5,6,7].map(function(k){return Math.max(2,(r.currPctNum||0)-(7-k)*2)})}});
 var rep=d.report||{};S.dates=(rep.availableDates||[]).length?rep.availableDates.slice():[TODAY];S.date=rep.selectedDate||S.dates[0]||TODAY;S.weekly=rep.weekly||[];
 S.journal={};S.dayState={};S.dateInfo={};setDay(S.date,rep.cards,rep.archiveCards);
@@ -1604,7 +1715,7 @@ dailyBody:'Здравствуйте!\n\nНапоминаем, что на {time}
 weeklySubject:'📅 Напоминание ВБИ — RWB: не предоставлен еженедельный отчёт на {monday} ({contractor})',
 weeklyBody:'Здравствуйте!\n\nНапоминаем, что на {date} {time} (МСК) не предоставлен еженедельный отчёт (регламент: каждый понедельник до 10:30 МСК).\nПодрядчик: {contractor}\nНеделя отчёта (понедельник): {monday}\nАктивные объекты ({contracts} дог.): {objects}\n\nПожалуйста, заполните еженедельный отчёт (и/или зафиксируйте недельный слепок в форме ВОР) в портале ВБИ — RWB.'};
 S.ecosystem={schedule:{tz:'Europe/Moscow',mskDate:td,mskTime:clk.time,mskFull:td+' '+clk.full,isoDow:dow,dailyRule:'Ежедневно до 20:00 МСК',dailyTime:'20:00',weeklyRule:'Каждый понедельник до 10:30 МСК',weeklyDay:'Понедельник',weeklyTime:'10:30',dueMonday:dueMon},
-progress:progress,logs:logs,stats:ecoStatsCalc_(progress,logs,td),quotaLeft:96,triggers:{dailyInstalled:true,weeklyInstalled:true,morningInstalled:true,eveningDigestInstalled:true,vorInstalled:true,totalManaged:7},settings:Object.assign({},DEFAULT_NOTIF_TPL_DEMO_),defaultSettings:Object.assign({},DEFAULT_NOTIF_TPL_DEMO_),myContractor:null,canEditAnyEmail:true,canEditOwnEmail:true,canRunManual:true};
+progress:progress,logs:logs,stats:ecoStatsCalc_(progress,logs,td),quotaLeft:96,triggers:{dailyInstalled:true,weeklyInstalled:true,morningInstalled:true,eveningDigestInstalled:true,vorInstalled:true,onEditInstalled:true,onChangeInstalled:true,handlers:{dailyMorningRoutine:true,rebuildVorTotalsNow:true,eveningDigestTrigger:true,dailyDeadlineTrigger:true,weeklyDeadlineTrigger:true,onEditTrigger:true,onChangeTrigger:true},totalManaged:7,pendingExact:[],customCount:1},settings:Object.assign({},DEFAULT_NOTIF_TPL_DEMO_),defaultSettings:Object.assign({},DEFAULT_NOTIF_TPL_DEMO_),myContractor:null,canEditAnyEmail:true,canEditOwnEmail:true,canRunManual:true};
 return S.ecosystem}
 function ecoScoped_(){var eco=S.ecosystem||buildDemoEco_(),role=(S.user&&S.user.role)||'OBSERVER_1',sc=(S.user&&(S.user.scope||S.user.label))||'';
 var scopedRole=role==='CONTRACTOR'||role==='OBSERVER_2',canRaw=role==='DEV_ROOT'||role==='CONTRACTOR';
@@ -1638,11 +1749,21 @@ syncNotifIndicators_();
 return{success:true,contractor:targetCtr,emails:parsed.list,emailsStr:emailsStr,enabled:enabled,ecosystem:ecoScoped_()}}
 function demoSaveNotifSettings_(p){if(!S.user||S.user.role!=='DEV_ROOT')throw new Error('Доступ только для DEV_ROOT.');
 if(!S.ecosystem)buildDemoEco_();var cur=S.ecosystem.settings||Object.assign({},DEFAULT_NOTIF_TPL_DEMO_),d=DEFAULT_NOTIF_TPL_DEMO_;
-var next=p&&p.reset?Object.assign({},d):{
+var nextDigEn=p&&p.digestEnabled!==undefined?Boolean(p.digestEnabled):Boolean(cur.digestEnabled);
+var nextDigEm=String(cur.digestEmails||'');
+if(p&&p.digestEmails!==undefined){
+  var digToks=String(p.digestEmails||'').split(/[,;\n\r\s]+/).map(function(x){return x.trim()}).filter(Boolean);
+  var digSeen={},digList=[],digBad=[];
+  digToks.forEach(function(t){if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(t)){digBad.push(t);return}var low=t.toLowerCase();if(digSeen[low])return;digSeen[low]=1;if(digList.length<10)digList.push(low)});
+  if(digBad.length)throw new Error('Некорректный email в списке дайджеста: '+digBad.slice(0,3).join(', '));
+  nextDigEm=digList.join(', ');
+}
+if(p&&p.digestEnabled===true&&!String(nextDigEm||'').trim())throw new Error('Укажите хотя бы один email руководства для включения дайджеста.');
+var next=p&&p.reset?Object.assign({},d,{digestEnabled:nextDigEn,digestEmails:nextDigEm}):{
 dailyEnabled:p.dailyEnabled===undefined?cur.dailyEnabled:Boolean(p.dailyEnabled),
 weeklyEnabled:p.weeklyEnabled===undefined?cur.weeklyEnabled:Boolean(p.weeklyEnabled),
-digestEnabled:p.digestEnabled===undefined?cur.digestEnabled:Boolean(p.digestEnabled),
-digestEmails:String(p.digestEmails!==undefined?p.digestEmails:(cur.digestEmails||'')).trim().slice(0,600),
+digestEnabled:nextDigEn,
+digestEmails:nextDigEm,
 dailySubject:String(p.dailySubject!==undefined?p.dailySubject:cur.dailySubject).trim().slice(0,300)||d.dailySubject,
 dailyBody:String(p.dailyBody!==undefined?p.dailyBody:cur.dailyBody).trim().slice(0,4000)||d.dailyBody,
 weeklySubject:String(p.weeklySubject!==undefined?p.weeklySubject:cur.weeklySubject).trim().slice(0,300)||d.weeklySubject,
@@ -1658,11 +1779,13 @@ if(rec){rec.remindersSent++;rec.lastReminderAt=ts;rec.lastReminderKind='Тест
 S.ecosystem.stats=ecoStatsCalc_(S.ecosystem.progress,S.ecosystem.logs,S.ecosystem.schedule.mskDate);
 return{success:true,sentTo:toEmail,ecosystem:ecoScoped_()}}
 if(mode==='digest_morning'||mode==='digest_evening'){
+if(!st.digestEnabled&&!(p&&p.forceEvenIfDisabled)){return{result:{mode:mode,skipped:1,sent:0,errors:0,disabledByDev:true,reason:'Дайджест отключён разработчиком (DEV_ROOT)'},ecosystem:ecoScoped_()}}
 var isM=mode==='digest_morning',dKind=isM?'Утренний дайджест':'Вечерний дайджест';
-var dEm=(st&&st.digestEmails)||'dir.demo@example.com';
+var dEm=(st&&st.digestEmails)||'';
+if(!dEm){S.ecosystem.logs.unshift({at:ts,kind:dKind,contractor:'Руководство / Портфель',email:'',status:'Пропущено (нет email)',key:'DIGEST|'+(isM?'MORNING':'EVENING')+'|'+clk.date,details:'Не задан email руководства для дайджеста',source:'Ручной запуск DEV_ROOT'});S.ecosystem.stats=ecoStatsCalc_(S.ecosystem.progress,S.ecosystem.logs,S.ecosystem.schedule.mskDate);return{result:{mode:mode,sent:0,skipped:1,errors:0,recipients:0,reason:'Не задан email руководства для дайджеста'},ecosystem:ecoScoped_()}}
 S.ecosystem.logs.unshift({at:ts,kind:dKind,contractor:'Руководство / Портфель',email:dEm,status:'Отправлено',key:'DIGEST|'+(isM?'MORNING':'EVENING')+'|'+clk.date,details:'Сводка по дисциплине, ГПР и отклонениям',source:'Ручной запуск DEV_ROOT'});
 S.ecosystem.stats=ecoStatsCalc_(S.ecosystem.progress,S.ecosystem.logs,S.ecosystem.schedule.mskDate);
-return{result:{mode:mode,sent:1,skipped:0,recipients:1,preview:dKind+' ('+clk.date+')'},ecosystem:ecoScoped_()}}
+return{result:{mode:mode,sent:1,skipped:0,errors:0,recipients:dEm.split(',').filter(Boolean).length,preview:dKind+' ('+clk.date+')'},ecosystem:ecoScoped_()}}
 var isWk=mode==='weekly';
 if((isWk?!st.weeklyEnabled:!st.dailyEnabled)&&!(p&&p.forceEvenIfDisabled)){return{result:{skipped:true,disabledByDev:true,checked:0,sent:0,skippedCount:0,errors:0,reason:'Рассылка отключена разработчиком (DEV_ROOT)'},ecosystem:ecoScoped_()}}
 var sent=0,skip=0;
@@ -1674,13 +1797,19 @@ S.ecosystem.logs.unshift({at:ts,kind:isWk?'Недельный (Пн 10:30 МСК
 S.ecosystem.stats=ecoStatsCalc_(S.ecosystem.progress,S.ecosystem.logs,S.ecosystem.schedule.mskDate);
 return{result:{checked:sent+skip,sent:sent,skipped:skip,errors:0},ecosystem:ecoScoped_()}}
 function ecoNow_(){return S.mode==='live'?(S.ecosystem||ecoScoped_()):ecoScoped_()}
-function syncNotifIndicators_(){if(!S.user)return;var role=S.user.role,canEmail=role==='CONTRACTOR'||role==='DEV_ROOT',eco=S.ecosystem;
+function syncNotifIndicators_(){if(!S.user)return;var role=S.user.role,canEmail=role==='CONTRACTOR'||role==='DEV_ROOT',isRealD=realIsDev_(),eco=S.ecosystem;
 var myMissing=role==='CONTRACTOR'?(eco&&eco.myContractor?!eco.myContractor.emailConfigured:!!S.user.myEmailMissing):(role==='DEV_ROOT'&&eco&&eco.stats?eco.stats.emailsMissing>0:false);
+var trigWarn=!!(eco&&eco.triggers&&eco.triggers.totalManaged<7);
+var errWarn=!!(eco&&eco.stats&&eco.stats.errorsTotal>0);
+var devAlert=isRealD&&(trigWarn||errWarn||myMissing);
 if($('bCtrEmail'))$('bCtrEmail').style.display=canEmail?'':'none';
 if($('bCtrEmailDot'))$('bCtrEmailDot').style.display=myMissing?'inline-block':'none';
 if($('bNotifHub'))$('bNotifHub').style.display='';
+if($('bDevHub'))$('bDevHub').style.display=isRealD?'':'none';
+if($('bDevHubDot'))$('bDevHubDot').style.display=devAlert?'inline-block':'none';
 if($('mobBtnEmail'))$('mobBtnEmail').style.display=canEmail?'':'none';
-if($('mobBtnEco'))$('mobBtnEco').style.display=''}
+if($('mobBtnEco'))$('mobBtnEco').style.display='';
+if($('mobBtnDevHub'))$('mobBtnDevHub').style.display=isRealD?'':'none'}
 function ensureEco_(force){if(S.mode!=='live'){if(!S.ecosystem)buildDemoEco_();var sc=ecoScoped_();syncNotifIndicators_();return Promise.resolve(sc)}
 if(S.ecosystem&&!force)return Promise.resolve(S.ecosystem);
 return call('getNotificationEcosystem',{nocache:!!force}).then(function(r){S.ecosystem=r;if(S.user&&S.user.role==='CONTRACTOR'&&r&&r.myContractor)S.user.myEmailMissing=!r.myContractor.emailConfigured;syncNotifIndicators_();return r})}
@@ -1798,18 +1927,21 @@ return '<div class="card" style="padding:10px 12px"><div style="display:flex;jus
 var tr=eco.triggers||{},stSet=eco.settings||{dailyEnabled:true,weeklyEnabled:true,digestEnabled:false,digestEmails:'',dailySubject:'',dailyBody:'',weeklySubject:'',weeklyBody:''},noEm=prog.filter(function(r){return !r.emailConfigured&&r.contractsCount>0});
 var vars=['{contractor}','{date}','{time}','{missing}','{missingBullets}','{monday}','{contracts}','{objects}'];
 function varChipsHtml(targetId){return '<div class="ef-presets" style="margin-bottom:6px">'+vars.map(function(v){return '<button type="button" class="ux-chip" data-act="nhinstok" data-tid="'+targetId+'" data-tok="'+esc(v)+'">'+esc(v)+'</button>'}).join('')+'</div>'}
-body='<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b>⚡ Автоматические триггеры МСК ('+(tr.totalManaged||(tr.dailyInstalled?7:0))+'/7)</b><button type="button" class="btn sm pri" data-act="synctriggers">Установить / починить 7 триггеров</button></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:7px;margin-top:6px">'+
-[['dailyDeadlineTrigger','20:00 МСК — дневной контроль',tr.dailyInstalled],
- ['weeklyDeadlineTrigger','Пн 10:30 МСК — недельный контроль',tr.weeklyInstalled],
- ['dailyMorningRoutine','06:00 МСК — утренняя рутина и очистка',tr.morningInstalled],
- ['eveningDigestTrigger','19:00 МСК — вечерний дайджест',tr.eveningDigestInstalled],
- ['rebuildVorTotalsNow','Каждые 2 ч — агрегаты ВОР',tr.vorInstalled]].map(function(t){
-  return '<div style="background:var(--s2);padding:7px 9px;border:1px solid var(--ln);border-radius:8px;font-size:11.5px"><div style="font-weight:600;display:flex;justify-content:space-between"><span>'+esc(t[0])+'</span><span class="mk '+(t[2]?'ok':'bad')+'">'+(t[2]?'ОК':'Не найден')+'</span></div><div class="sub" style="margin-top:2px">'+esc(t[1])+'</div></div>';
+var trH=tr.handlers||{};
+body='<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b class="dh-ico-t">'+ic('pulse')+'Автоматические триггеры МСК ('+(tr.totalManaged!=null?tr.totalManaged:(tr.dailyInstalled?7:0))+'/7)</b><button type="button" class="btn sm pri" data-act="synctriggers">Установить / починить 7 триггеров</button></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:7px;margin-top:6px">'+
+[['dailyDeadlineTrigger','20:00 МСК — дневной контроль',trH.dailyDeadlineTrigger!=null?trH.dailyDeadlineTrigger:tr.dailyInstalled],
+ ['weeklyDeadlineTrigger','Пн 10:30 МСК — недельный контроль',trH.weeklyDeadlineTrigger!=null?trH.weeklyDeadlineTrigger:tr.weeklyInstalled],
+ ['dailyMorningRoutine','06:00 МСК — утренняя рутина и очистка',trH.dailyMorningRoutine!=null?trH.dailyMorningRoutine:tr.morningInstalled],
+ ['eveningDigestTrigger','19:00 МСК — вечерний дайджест',trH.eveningDigestTrigger!=null?trH.eveningDigestTrigger:tr.eveningDigestInstalled],
+ ['rebuildVorTotalsNow','Каждые 2 ч — агрегаты ВОР',trH.rebuildVorTotalsNow!=null?trH.rebuildVorTotalsNow:tr.vorInstalled],
+ ['onEditTrigger','onEdit — синхронизация правок и кэша',trH.onEditTrigger!=null?trH.onEditTrigger:tr.onEditInstalled],
+ ['onChangeTrigger','onChange — сброс кэша при правках',trH.onChangeTrigger!=null?trH.onChangeTrigger:tr.onChangeInstalled]].map(function(t){
+  return '<div style="background:var(--s2);padding:7px 9px;border:1px solid var(--ln);border-radius:8px;font-size:11.5px"><div style="font-weight:600;display:flex;justify-content:space-between;gap:6px"><span>'+esc(t[0])+'</span><span class="mk '+(t[2]?'ok':'bad')+'">'+(t[2]?'ОК':'Не найден')+'</span></div><div class="sub" style="margin-top:2px">'+esc(t[1])+'</div></div>';
 }).join('')+'</div></div>'+
-'<div class="eco-rules"><div class="eco-rule"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>⏰ Ежедневный контроль (20:00 МСК)</b><label class="tg"><input type="checkbox" id="nhDailyEn"'+(stSet.dailyEnabled!==false?' checked':'')+'>'+(stSet.dailyEnabled!==false?'Включён':'Отключён')+'</label></div><span>Триггер <code>dailyDeadlineTrigger</code>: '+(tr.dailyInstalled?'<b style="color:var(--ok);display:inline">Установлен</b>':'<b style="color:var(--bad);display:inline">Не найден — нажмите кнопку выше</b>')+'. При отключении тумблера авто- и плановые рассылки не уходят.</span><div style="margin-top:8px"><button type="button" class="btn sm pri" data-act="nhmanual" data-mode="daily">Проверить и разослать сейчас (20:00 МСК)</button></div></div>'+
-'<div class="eco-rule"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>📅 Недельный контроль (Пн 10:30 МСК)</b><label class="tg"><input type="checkbox" id="nhWeeklyEn"'+(stSet.weeklyEnabled!==false?' checked':'')+'>'+(stSet.weeklyEnabled!==false?'Включён':'Отключён')+'</label></div><span>Триггер <code>weeklyDeadlineTrigger</code>: '+(tr.weeklyInstalled?'<b style="color:var(--ok);display:inline">Установлен</b>':'<b style="color:var(--bad);display:inline">Не найден — нажмите кнопку выше</b>')+'. При отключении тумблера понедельничные напоминания остановлены.</span><div style="margin-top:8px"><button type="button" class="btn sm pri" data-act="nhmanual" data-mode="weekly">Проверить и разослать сейчас (Пн 10:30)</button></div></div></div>'+
-'<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b>🌅 Утренний и вечерний дайджест руководству</b><label class="tg"><input type="checkbox" id="nhDigestEn"'+(stSet.digestEnabled?' checked':'')+'>'+(stSet.digestEnabled?'Включён':'Отключён')+'</label></div><div class="sub" style="margin-bottom:8px">Автоматическая сводка по сдаче отчётов, отклонениям и ГПР. Рассылается в 06:00 и 19:00 МСК на указанные адреса руководителей (до 10 email через запятую).</div><div class="fld"><label>Email адреса руководства (ScriptProperties: DIGEST_EMAILS)</label><input type="text" id="nhDigestEmails" value="'+esc(stSet.digestEmails||'')+'" placeholder="director@example.com, boss@example.com"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm" data-act="nhmanual" data-mode="digest_morning">Тест утренней сводки (06:00)</button><button type="button" class="btn sm" data-act="nhmanual" data-mode="digest_evening">Тест вечерней сводки (19:00)</button></div></div>'+
-'<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b>Редактор шаблонов отправляемых писем</b><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn sm" data-act="uieditor">✎ Редактор окон и интерфейса</button><button type="button" class="btn sm ghost" data-act="nhresetsettings">Сбросить шаблоны</button><button type="button" class="btn sm pri" id="bNhSaveSet" data-act="nhsavesettings">Сохранить настройки</button></div></div>'+
+'<div class="eco-rules"><div class="eco-rule"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b class="dh-ico-t">'+ic('clock')+'Ежедневный контроль (20:00 МСК)</b><label class="tg"><input type="checkbox" id="nhDailyEn"'+(stSet.dailyEnabled!==false?' checked':'')+'>'+(stSet.dailyEnabled!==false?'Включён':'Отключён')+'</label></div><span>Триггер <code>dailyDeadlineTrigger</code>: '+(tr.dailyInstalled?'<b style="color:var(--ok);display:inline">Установлен</b>':'<b style="color:var(--bad);display:inline">Не найден — нажмите кнопку выше</b>')+'. При отключении тумблера авто- и плановые рассылки не уходят.</span><div style="margin-top:8px"><button type="button" class="btn sm pri" data-act="nhmanual" data-mode="daily">Проверить и разослать сейчас (20:00 МСК)</button></div></div>'+
+'<div class="eco-rule"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b class="dh-ico-t">'+ic('book')+'Недельный контроль (Пн 10:30 МСК)</b><label class="tg"><input type="checkbox" id="nhWeeklyEn"'+(stSet.weeklyEnabled!==false?' checked':'')+'>'+(stSet.weeklyEnabled!==false?'Включён':'Отключён')+'</label></div><span>Триггер <code>weeklyDeadlineTrigger</code>: '+(tr.weeklyInstalled?'<b style="color:var(--ok);display:inline">Установлен</b>':'<b style="color:var(--bad);display:inline">Не найден — нажмите кнопку выше</b>')+'. При отключении тумблера понедельничные напоминания остановлены.</span><div style="margin-top:8px"><button type="button" class="btn sm pri" data-act="nhmanual" data-mode="weekly">Проверить и разослать сейчас (Пн 10:30)</button></div></div></div>'+
+'<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b class="dh-ico-t">'+ic('mail')+'Утренний и вечерний дайджест руководству</b><label class="tg"><input type="checkbox" id="nhDigestEn"'+(stSet.digestEnabled?' checked':'')+'>'+(stSet.digestEnabled?'Включён':'Отключён')+'</label></div><div class="sub" style="margin-bottom:8px">Автоматическая сводка по сдаче отчётов, отклонениям и ГПР. Рассылается в 06:00 и 19:00 МСК на указанные адреса руководителей (до 10 email через запятую).</div><div class="fld"><label>Email адреса руководства (ScriptProperties: DIGEST_EMAILS)</label><input type="text" id="nhDigestEmails" value="'+esc(stSet.digestEmails||'')+'" placeholder="director@example.com, boss@example.com"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm" data-act="nhmanual" data-mode="digest_morning">Тест утренней сводки (06:00)</button><button type="button" class="btn sm" data-act="nhmanual" data-mode="digest_evening">Тест вечерней сводки (19:00)</button></div></div>'+
+'<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b>Редактор шаблонов отправляемых писем</b><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn sm" data-act="uieditor">'+ic('pen')+'Редактор окон и интерфейса</button><button type="button" class="btn sm ghost" data-act="nhresetsettings">Сбросить шаблоны</button><button type="button" class="btn sm pri" id="bNhSaveSet" data-act="nhsavesettings">Сохранить настройки</button></div></div>'+
 '<div class="grid2"><div class="fld"><label>Тема ежедневного письма (20:00 МСК)</label><input type="text" id="nhDailySubj" value="'+esc(stSet.dailySubject||'')+'"><label style="margin-top:8px">Текст ежедневного письма</label>'+varChipsHtml('nhDailyBody')+'<textarea id="nhDailyBody" rows="5">'+esc(stSet.dailyBody||'')+'</textarea><div class="sub" id="nhPrevDaily" style="margin-top:6px;padding:8px;border:1px solid var(--ln);border-radius:8px;background:var(--s2);white-space:pre-wrap"></div></div>'+
 '<div class="fld"><label>Тема недельного письма (Пн 10:30 МСК)</label><input type="text" id="nhWeeklySubj" value="'+esc(stSet.weeklySubject||'')+'"><label style="margin-top:8px">Текст недельного письма</label>'+varChipsHtml('nhWeeklyBody')+'<textarea id="nhWeeklyBody" rows="5">'+esc(stSet.weeklyBody||'')+'</textarea><div class="sub" id="nhPrevWeekly" style="margin-top:6px;padding:8px;border:1px solid var(--ln);border-radius:8px;background:var(--s2);white-space:pre-wrap"></div></div></div></div>'+
 '<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b>Квота Google MailApp:</b> '+(eco.quotaLeft!=null?(eco.quotaLeft+' писем осталось на сегодня'):'—')+'</div><span class="sub">Стек: 0 ₽ · без VPN · MailApp + «Контакты_подрядчиков» + «Карта_уведомлений»</span></div></div>'+
@@ -1825,6 +1957,103 @@ var hdr=['Время (МСК)','Тип','Подрядчик','Получател
 var lines=[hdr.map(csvQ_).join(';')].concat(logs.map(function(l){return[l.at,l.kind,l.contractor,l.email,l.status,l.key,l.details,l.source].map(csvQ_).join(';')}));
 var blob=new Blob(['\uFEFF'+lines.join(NL)],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
 a.href=URL.createObjectURL(blob);a.download='karta_uvedomleniy_'+(TODAY||'log')+'.csv';a.click();toast('Карта уведомлений выгружена в CSV','ok')}
+/* ══════════ Единая панель контроля разработчика (#mDevHub) ══════════ */
+function dhRefresh_(force){if(!realIsDev_())return Promise.resolve(null);
+S.dh.loading=true;
+var p1=call('adminSystemStatus',{nocache:!!force}).then(function(r){if(r){S.dh.status=r;if(r.notifStats&&S.ecosystem)S.ecosystem.stats=r.notifStats;if(r.triggers&&S.ecosystem)S.ecosystem.triggers=r.triggers;syncNotifIndicators_()}}).catch(function(){});
+var p2=ensureEco_(!!force).catch(function(){});
+return Promise.all([p1,p2]).then(function(){S.dh.loading=false;if($('mDevHub')&&$('mDevHub').classList.contains('on'))renderDevHub_();return S.dh.status})}
+function openDevHub_(optTab){if(!realIsDev_()){if($('mDevHub'))$('mDevHub').classList.remove('on');toast('Панель разработчика доступна только для DEV_ROOT','err');return}
+if(optTab)S.dh.tab=optTab;
+if(!S.ecosystem)buildDemoEco_();
+if(!S.dh.status&&S.mode!=='live'){try{S.dh.status=demoApi('adminSystemStatus',{})}catch(e){}}
+$('mDevHub').classList.add('on');renderDevHub_();
+if(S.mode==='live')dhRefresh_(true)}
+function renderDevHub_(){if(!realIsDev_()||!$('mDevHub'))return;
+var eco=ecoNow_(),sys=S.dh.status||{},sch=eco.schedule||{},st=sys.notifStats||eco.stats||{},tr=sys.triggers||eco.triggers||{},trH=tr.handlers||{};
+var sSet=(sys.notifSettings||eco.settings)||{dailyEnabled:true,weeklyEnabled:true,digestEnabled:false,digestEmails:''};
+var trigCount=tr.totalManaged!=null?tr.totalManaged:0,quota=sys.quotaLeft!=null?sys.quotaLeft:eco.quotaLeft;
+var ssUrl=safeUrlRaw(sys.spreadsheetUrl||(S.user&&S.user.spreadsheetUrl)||'');
+var ssLnk=$('dhSheetLink');if(ssLnk){ssLnk.style.display=ssUrl?'':'none';if(ssUrl)ssLnk.href=ssUrl}
+if($('dhSub'))$('dhSub').textContent='Москва (Europe/Moscow): '+(sys.mskFull||((sch.mskDate||TODAY)+' '+(sch.mskTime||'')))+' · версия данных: '+(sys.syncVersion||'—')+(S.preview?' · активен предпросмотр роли':'');
+$('dhKpis').innerHTML=[
+ ['Триггеры МСК',trigCount+' / 7',trigCount===7?'Все 7 обработчиков активны':'Требуется проверка / установка',trigCount===7?'t3':'t2'],
+ ['Квота MailApp',quota!=null?(quota+' / сут.'):'—','Писем отправлено сегодня: '+(st.sentToday||0),'t1'],
+ ['Дисциплина',(st.dailyDoneToday||0)+' / '+(st.contractorsTotal||0),'Без Email: '+(st.emailsMissing||0)+' · нед.: '+(st.weeklyDone||0)+'/'+(st.contractorsTotal||0),'t4'],
+ ['Ошибки и аудит',(st.errorsTotal||0)+' ош.','Аудит: '+(sys.sheets?sys.sheets.audit:S.audit.length)+' · логи: '+(sys.sheets?sys.sheets.logs:S.logs.length),(st.errorsTotal||0)>0?'t2':'t5']
+].map(function(x){return '<div class="kpi '+x[3]+'"><div class="caps">'+esc(x[0])+'</div><div class="v">'+esc(x[1])+'</div><div class="s">'+esc(x[2])+'</div></div>'}).join('');
+var tabs=[['monitor','Мониторинг и триггеры'],['notif','Рассылки и дайджесты'],['roles','Роли, доступы и UI'],['system','Система, кэш и тесты']];
+$('dhTabs').innerHTML=tabs.map(function(t){return '<button type="button" class="btn sm'+(S.dh.tab===t[0]?' on':'')+'" data-act="dhtab" data-v="'+t[0]+'">'+esc(t[1])+'</button>'}).join('');
+var body='';
+if(S.dh.tab==='monitor'){
+ var tRows=[
+  ['dailyDeadlineTrigger','20:00 МСК — дневной контроль',trH.dailyDeadlineTrigger!=null?trH.dailyDeadlineTrigger:tr.dailyInstalled],
+  ['weeklyDeadlineTrigger','Пн 10:30 МСК — недельный контроль',trH.weeklyDeadlineTrigger!=null?trH.weeklyDeadlineTrigger:tr.weeklyInstalled],
+  ['dailyMorningRoutine','06:00 МСК — утренняя рутина и очистка',trH.dailyMorningRoutine!=null?trH.dailyMorningRoutine:tr.morningInstalled],
+  ['eveningDigestTrigger','19:00 МСК — вечерний дайджест',trH.eveningDigestTrigger!=null?trH.eveningDigestTrigger:tr.eveningDigestInstalled],
+  ['rebuildVorTotalsNow','Каждые 2 ч — агрегаты ВОР',trH.rebuildVorTotalsNow!=null?trH.rebuildVorTotalsNow:tr.vorInstalled],
+  ['onEditTrigger','onEdit — синхронизация правок и кэша',trH.onEditTrigger!=null?trH.onEditTrigger:tr.onEditInstalled],
+  ['onChangeTrigger','onChange — сброс кэша при изменениях',trH.onChangeTrigger!=null?trH.onChangeTrigger:tr.onChangeInstalled]
+ ];
+ var sh=sys.sheets||{};
+ var shItems=[
+  ['Отчет',sh.report!=null?sh.report:Object.keys(S.journal||{}).reduce(function(a,k){return a+(S.journal[k]||[]).length},0)],
+  ['Справка',sh.summary!=null?sh.summary:S.contractors.length],
+  ['Расчеты',sh.finance!=null?sh.finance:S.finance.length],
+  ['Недельные_отчеты',sh.weekly!=null?sh.weekly:S.weekly.length],
+  ['Доступ_и_токены',sh.tokens!=null?sh.tokens:S.users.length],
+  ['Контакты_подрядчиков',sh.ctrEmails!=null?sh.ctrEmails:(st.emailsConfigured||0)],
+  ['Карта_уведомлений',sh.notifLog!=null?sh.notifLog:(eco.logs||[]).length],
+  ['Агрегаты_ВОР',sh.vorAgg!=null?sh.vorAgg:Object.keys(S.vorTotals||{}).length],
+  ['Реестр_отклонений',sh.deviations!=null?sh.deviations:S.dev.length],
+  ['Индекс_фото',sh.photos!=null?sh.photos:S.photos.length],
+  ['Журнал_аудита',sh.audit!=null?sh.audit:S.audit.length],
+  ['Лог_посещений',sh.logs!=null?sh.logs:S.logs.length],
+  ['Интерфейс',sh.uiDict!=null?sh.uiDict:0],
+  ['Пометки_остаток',sh.notes!=null?sh.notes:0]
+ ];
+ var warnHtml='';
+ if(trigCount<7)warnHtml+='<div class="banner warn" style="margin-bottom:8px">'+ic('warn')+'<div><b>Не все триггеры МСК установлены ('+trigCount+'/7).</b> Авторассылки и фоновый пересчёт смет могут не выполняться.</div><button type="button" class="btn sm pri" data-act="synctriggers">Установить 7 триггеров</button></div>';
+ if((st.errorsTotal||0)>0)warnHtml+='<div class="banner bad" style="margin-bottom:8px">'+ic('warn')+'<div><b>В карте уведомлений есть ошибки отправки ('+st.errorsTotal+').</b> Проверьте квоту MailApp и корректность адресов.</div><button type="button" class="btn sm" data-act="dhopenmaperr">Посмотреть ошибки</button></div>';
+ if((st.emailsMissing||0)>0)warnHtml+='<div class="banner info" style="margin-bottom:8px">'+ic('mail')+'<div><b>Подрядчиков без Email: '+st.emailsMissing+'.</b> Уведомления о просрочке для них пропускаются.</div><button type="button" class="btn sm" data-act="dhopenprog">Открыть список</button></div>';
+ body=warnHtml+
+  '<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b>Автоматические триггеры МСК ('+trigCount+'/7)</b><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="sub">Сохранено сторонних: '+(tr.customCount||0)+((tr.pendingExact&&tr.pendingExact.length)?' · отложенных: '+esc(tr.pendingExact.join(', ')):'')+'</span><button type="button" class="btn sm pri" data-act="synctriggers">Установить / починить</button></div></div>'+
+  '<div class="dh-trig-grid">'+tRows.map(function(t){return '<div class="dh-trig'+(t[2]?'':' miss')+'"><div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b>'+esc(t[0])+'</b><span class="mk '+(t[2]?'ok':'bad')+'">'+(t[2]?'ОК':'Нет')+'</span></div><div class="sub" style="margin-top:3px">'+esc(t[1])+'</div></div>'}).join('')+'</div></div>'+
+  '<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b>Состояние листов Google Таблицы</b><span class="sub">Пользователей: '+(sys.activeUsersCount!=null?sys.activeUsersCount:S.users.length)+' / '+(sys.usersCount!=null?sys.usersCount:S.users.length)+' · форм ВОР: '+(sys.formsCount!=null?sys.formsCount:S.forms.length)+' · TZ: '+esc(sys.tz||'Europe/Moscow')+'</span></div>'+
+  '<div class="dh-sheets">'+shItems.map(function(x){return '<div class="dh-sh"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'}).join('')+'</div></div>';
+}else if(S.dh.tab==='notif'){
+ body='<div class="dh-grid">'+
+  '<div class="dh-card"><div class="dh-card-h"><span class="dh-ico-t">'+ic('clock')+'Ежедневный (20:00 МСК)</span><label class="tg"><input type="checkbox" id="dhDailyEn"'+(sSet.dailyEnabled!==false?' checked':'')+'>'+(sSet.dailyEnabled!==false?'Включён':'Отключён')+'</label></div><div class="sub">Сдано сегодня: '+(st.dailyDoneToday||0)+' / '+(st.contractorsTotal||0)+' · ожидают: '+(st.dailyMissingToday||0)+'</div><div style="margin-top:8px"><button type="button" class="btn sm pri" data-act="nhmanual" data-mode="daily">Разослать сейчас</button></div></div>'+
+ '<div class="dh-card"><div class="dh-card-h"><span class="dh-ico-t">'+ic('book')+'Недельный (Пн 10:30 МСК)</span><label class="tg"><input type="checkbox" id="dhWeeklyEn"'+(sSet.weeklyEnabled!==false?' checked':'')+'>'+(sSet.weeklyEnabled!==false?'Включён':'Отключён')+'</label></div><div class="sub">Сдано за неделю: '+(st.weeklyDone||0)+' / '+(st.contractorsTotal||0)+' · понедельник: '+esc(sch.dueMonday||'—')+'</div><div style="margin-top:8px"><button type="button" class="btn sm pri" data-act="nhmanual" data-mode="weekly">Разослать сейчас</button></div></div>'+
+ '<div class="dh-card"><div class="dh-card-h"><span class="dh-ico-t">'+ic('mail')+'Дайджесты руководству</span><label class="tg"><input type="checkbox" id="dhDigestEn"'+(sSet.digestEnabled?' checked':'')+'>'+(sSet.digestEnabled?'Включён':'Отключён')+'</label></div><div class="sub">Автосводки 06:00 и 19:00 МСК на указанные адреса</div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm" data-act="nhmanual" data-mode="digest_morning">Тест 06:00</button><button type="button" class="btn sm" data-act="nhmanual" data-mode="digest_evening">Тест 19:00</button></div></div>'+
+ '</div>'+
+ '<div class="card" style="padding:12px;margin-bottom:10px"><div class="fld" style="margin-bottom:8px"><label>Email адреса руководства для дайджеста (до 10 через запятую)</label><input type="text" id="dhDigestEmails" value="'+esc(sSet.digestEmails||'')+'" placeholder="director@example.com, chief@example.com"></div><div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:space-between"><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn sm" data-act="dhopenctrl">Редактор текстов и шаблонов</button><button type="button" class="btn sm" data-act="ctremail">Email подрядчиков</button><button type="button" class="btn sm" data-act="dhopenmap">Карта отправок</button></div><button type="button" class="btn sm pri" data-act="dhsavenotif">Сохранить режим и email</button></div></div>'+
+ '<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b>История отправок в «Карта_уведомлений»</b><div class="sub">Отправлено всего: '+(st.sentTotal||0)+' · пропущено (нет email): '+(st.skippedNoEmail||0)+' · ошибок: '+(st.errorsTotal||0)+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn sm" data-act="nhcsv">Скачать CSV</button><button type="button" class="btn sm danger" data-act="nhpurgelog">Очистить карту</button></div></div></div>';
+}else if(S.dh.tab==='roles'){
+ var pvActive=!!S.preview;
+ body='<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b>Предпросмотр портала глазами роли</b>'+(pvActive?'<span class="mk acc">Активен предпросмотр: '+esc(S.preview.role)+'</span>':'<span class="mk ok">Режим DEV_ROOT</span>')+'</div>'+
+  '<div class="tools" style="justify-content:flex-start;align-items:center;gap:8px;flex-wrap:wrap"><select id="dhPvRoleSel" style="max-width:190px"><option value="CONTRACTOR">CONTRACTOR</option><option value="OBSERVER_2">OBSERVER_2</option><option value="OBSERVER_1">OBSERVER_1</option><option value="DIRECTOR">DIRECTOR</option></select>'+
+  '<select id="dhPvCtrSel" style="max-width:250px">'+uniq(S.contractors.map(function(c){return c.ctr})).map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select>'+
+  '<button type="button" class="btn pri sm" data-act="dhstartpv">'+ic('play')+'Включить предпросмотр</button>'+
+  (pvActive?'<button type="button" class="btn sm" data-act="exitpreview">Вернуться в DEV_ROOT</button>':'')+'</div><div class="sub" style="margin-top:6px">Проверяйте видимость разделов, кнопок и ограничений каждой роли без смены токена и ссылки.</div></div>'+
+  '<div class="dh-actions">'+
+   '<div class="dh-act"><b class="dh-ico-t">'+ic('pen')+'Редактор окон и текста</b><p>Переименовывайте заголовки, кнопки, модальные окна, таблицы или скрывайте элементы символом «-» для всех ролей.</p><button type="button" class="btn sm pri" data-act="dhuieditor">Открыть редактор UI</button></div>'+
+   '<div class="dh-act"><b class="dh-ico-t">'+ic('users')+'Пользователи, токены и права</b><p>Выдача и отзыв свободной правки (can_edit_daily_anytime), ротация ссылок, аудит правок «было → стало».</p><button type="button" class="btn sm" data-act="dhgoadmin">Перейти в «Доступы»</button></div>'+
+   '<div class="dh-act"><b class="dh-ico-t">'+ic('plus')+'Новый договор / ДС</b><p>Добавление новой строки сразу в «Сводку» и «Расчеты» без переключения разделов.</p><button type="button" class="btn sm" data-act="dhnewds">Добавить ДС</button></div>'+
+   '<div class="dh-act"><b class="dh-ico-t">'+ic('grid')+'Книги смет ВОР</b><p>Подключение новой книги Google Sheets с автоматическим определением листов.</p><button type="button" class="btn sm" data-act="dhdsopen">Подключить книгу</button></div>'+
+  '</div>';
+}else{
+ body='<div class="dh-actions" style="margin-bottom:10px">'+
+  '<div class="dh-act"><b class="dh-ico-t">'+ic('sync')+'Кэш и агрегаты ВОР</b><p>Сбрасывает CacheService, PropertiesService-версии, пересчитывает лист «Агрегаты_ВОР» и обновляет клиентский кэш.</p><button type="button" class="btn sm pri" data-act="flushcache">Сбросить кэш и ВОР</button></div>'+
+  '<div class="dh-act"><b class="dh-ico-t">'+ic('pulse')+'Синхронизация триггеров МСК</b><p>Проверяет и переустанавливает все 7 управляемых триггеров, не затрагивая сторонние и recoveryTick.</p><button type="button" class="btn sm" data-act="synctriggers">Установить 7 триггеров</button></div>'+
+  '<div class="dh-act"><b class="dh-ico-t">'+ic('link')+'Индексация Google Диска</b><p>Обновляет ссылки на ДС, акты и индекс фотоотчётов в «Индекс_фото».</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn sm" data-act="indexdrive">Индекс ДС</button><button type="button" class="btn sm" data-act="indexphotos">Индекс фото</button></div></div>'+
+  '<div class="dh-act"><b class="dh-ico-t">'+ic('pin')+'Акцент даты в журнале</b><p>Снимает подсветку со старых блоков и выделяет цветом только сегодняшнюю дату в «Отчет».</p><button type="button" class="btn sm" data-act="hilite">Выделить сегодня</button></div>'+
+  '<div class="dh-act"><b class="dh-ico-t">'+ic('check')+'Самотест клиента и сервера</b><p>Полный прогон встроенных проверок интерфейса, расчётов, прав, рассылок и серверного API.</p><button type="button" class="btn sm pri" data-act="dhselftest">Запустить самотест</button></div>'+
+  '<div class="dh-act"><b class="dh-ico-t">'+ic('trash')+'Очистка служебных журналов</b><p>Безопасная построчная очистка старых записей по дате либо полная очистка с подтверждением «УДАЛИТЬ».</p><div style="display:flex;gap:5px;flex-wrap:wrap"><button type="button" class="btn sm" data-act="purgeold">Логи &gt;365 дн.</button><button type="button" class="btn sm danger" data-act="purgeall">Все логи</button><button type="button" class="btn sm danger" data-act="purgeaudit">Аудит</button></div></div>'+
+ '</div>';
+}
+$('dhBody').innerHTML=body;
+if(S.dh.tab==='roles'){syncPvCtrSel_('dhPvRoleSel','dhPvCtrSel')}}
 var _jrReq=0,_jrWinDone=false;
 function prefetchWindow(days){if(S.mode!=='live'||_jrWinDone)return;_jrWinDone=true;
 call('getReportWindow',{days:days||10}).then(function(r){var map=(r&&r.days)||{};Object.keys(map).forEach(function(d){var o=map[d];if(!o)return;if(S.dayState[d]!=='ok'){setDay(d,o.cards,o.archiveCards)}});
@@ -2649,16 +2878,16 @@ var q=S.f.aq.toLowerCase().trim(),users=S.users.filter(function(u){return !q||(u
 $('p-admin').innerHTML=hero('07','Доступы','и аудит','Персональные ссылки, роли и области видимости. Разработчик делегирует права, включая свободную правку отчётов, ротирует токены и ведёт журнал «было → стало».',[[S.users.length,'пользователей'],[S.users.filter(function(u){return u.role==='CONTRACTOR'}).length,'подрядчиков'],[granted,'со свободной правкой'],[S.audit.length,'записей аудита']])+
 '<div class="banner acc">'+ic('crown')+'<div><b>Свободная правка ежедневных отчётов.</b> Право <span class="mono">can_edit_daily_anytime</span> снимает окно «день сдачи + следующий день». Выдаётся и отзывается персонально; каждое изменение фиксируется в журнале аудита.</div></div>'+
 hint('adm','Для CONTRACTOR и OBSERVER_2 привязка к подрядчику обязательна. DEV_ROOT всегда обладает всеми правами.')+
-sechead('Пользователи и права','Персональные ссылки, роли и области видимости','<div class="find">'+ic('find')+'<input type="text" data-f="aq" placeholder="Поиск пользователя" value="'+esc(S.f.aq)+'"></div>'+(isDev()?'<button class="btn" data-act="notifhub">'+ic('bell')+'Уведомления и прогресс</button><button class="btn" data-act="ctremail">'+ic('mail')+'Email подрядчиков</button><button class="btn" data-act="flushcache" title="Сбросить кэш и пересчитать материализацию ВОР">↺ Кэш и ВОР</button><button class="btn" data-act="synctriggers" title="Проверить и переустановить 7 триггеров МСК">⚡ Триггеры МСК</button><button class="btn" data-act="selftest">'+ic('shield')+'Самотест</button><button class="btn" data-act="hilite">'+ic('clock')+'Акцент даты</button><button class="btn" data-act="indexdrive">'+ic('link')+'Индекс Диска</button>':''))+
+sechead('Пользователи и права','Персональные ссылки, роли и области видимости','<div class="find">'+ic('find')+'<input type="text" data-f="aq" placeholder="Поиск пользователя" value="'+esc(S.f.aq)+'"></div>'+(realIsDev_()?'<button class="btn pri" data-act="devhub">'+ic('crown')+'Панель разработчика</button>':'')+(isDev()?'<button class="btn" data-act="notifhub">'+ic('bell')+'Уведомления и прогресс</button><button class="btn" data-act="ctremail">'+ic('mail')+'Email подрядчиков</button><button class="btn" data-act="flushcache" title="Сбросить кэш и пересчитать материализацию ВОР">↺ Кэш и ВОР</button><button class="btn" data-act="synctriggers" title="Проверить и переустановить 7 триггеров МСК">⚡ Триггеры МСК</button><button class="btn" data-act="selftest">'+ic('shield')+'Самотест</button><button class="btn" data-act="hilite">'+ic('clock')+'Акцент даты</button><button class="btn" data-act="indexdrive">'+ic('link')+'Индекс Диска</button>':''))+
 (realIsDev_()?'<div class="card edit"><div class="cardhead"><span class="t">'+ic('users')+'Предпросмотр глазами роли (без смены ссылки)</span><span class="caps">только DEV_ROOT · безопасный режим</span></div><div style="padding:11px 13px"><div class="tools" style="justify-content:flex-start;align-items:center;gap:10px;flex-wrap:wrap"><select id="pvRoleSel" style="max-width:170px"><option value="CONTRACTOR">CONTRACTOR</option><option value="OBSERVER_2">OBSERVER_2</option><option value="OBSERVER_1">OBSERVER_1</option><option value="DIRECTOR">DIRECTOR</option></select><select id="pvCtrSel" style="max-width:240px">'+uniq(S.contractors.map(function(c){return c.ctr})).map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join('')+'</select><button type="button" class="btn pri" data-act="startpreview">'+ic('play')+'Включить предпросмотр</button><span class="sub">Мгновенная проверка интерфейса и видимости выбранной роли. Возврат — по плашке сверху.</span></div></div></div>':'')+
 '<div class="card edit"><div class="cardhead"><span class="t">'+ic('plus')+'Новый пользователь</span></div><div style="padding:11px 13px"><div class="tools" style="justify-content:flex-start"><input type="text" id="nuLabel" placeholder="ФИО / организация" style="max-width:222px"><select id="nuRole" style="max-width:172px"><option>CONTRACTOR</option><option>OBSERVER_2</option><option>OBSERVER_1</option><option>DIRECTOR</option></select><input type="text" id="nuScope" placeholder="Подрядчик (scope)" style="max-width:212px"><label class="tg" id="nuAnyWrap" style="text-transform:none;letter-spacing:0;font-family:var(--ui);font-size:11.5px"><input type="checkbox" id="nuAnytime">Свободная правка</label><button class="btn pri" data-act="createuser">'+ic('plus')+'Создать</button></div></div></div>'+
 '<div class="card"><div class="tw vh"><table><thead><tr><th>Пользователь</th><th>Роль</th><th>Область</th><th>Права</th><th>Статус</th><th class="r">Визиты</th><th>Действия</th></tr></thead><tbody>'+
-(users.length?users.map(function(u){var tokD=String(u.token||'');if(tokD.indexOf('…')<0&&tokD.length>14)tokD=tokD.slice(0,8)+'…'+tokD.slice(-4);return '<tr><td class="nmc">'+hl(u.label,q)+'<div class="sub mono">'+esc(tokD)+'</div></td><td><span class="mk acc">'+esc(u.role)+'</span></td><td>'+hl(u.scope||'—',q)+'</td><td><div style="display:flex;gap:4px;flex-wrap:wrap">'+(u.perms.can_edit_daily_anytime?'<span class="mk acc wrap">'+ic('unlock')+'Свободная правка</span>':'')+(u.perms.canViewPortfolio?'<span class="mk info">Портфолио</span>':'')+(u.perms.can_admin_users?'<span class="mk mute">Админ</span>':'')+'</div></td><td><span class="mk '+(u.status==='Активен'?'ok':'bad')+'">'+esc(u.status)+'</span></td><td class="r">'+esc(u.visits)+'<div class="sub">'+esc(u.last)+'</div></td><td><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn sm" data-act="copy" data-url="'+esc(u.link)+'">'+ic('copy')+'Ссылка</button>'+(u.role!=='DEV_ROOT'?'<button class="btn sm '+(u.perms.can_edit_daily_anytime?'danger':'pri')+' edit" data-act="grantanytime" data-row="'+u.row+'">'+ic(u.perms.can_edit_daily_anytime?'shield':'unlock')+(u.perms.can_edit_daily_anytime?'Отозвать':'Свободная правка')+'</button><button class="btn sm edit" data-act="toggleuser" data-row="'+u.row+'">'+(u.status==='Активен'?'Отключить':'Включить')+'</button><button class="btn sm edit" data-act="perm" data-row="'+u.row+'">'+ic('key')+'Права</button><button class="btn sm edit" data-act="rotate" data-row="'+u.row+'">'+ic('sync')+'</button>':'')+'</div></td></tr>'}).join(''):'<tr><td colspan="7"><div class="empty"><div class="fr">'+ic('users')+'</div><b>Пользователи не найдены</b></div></td></tr>')+'</tbody></table></div></div>'+
+(users.length?users.map(function(u){var tokD=String(u.token||'');if(tokD.indexOf('…')<0&&tokD.length>14)tokD=tokD.slice(0,8)+'…'+tokD.slice(-4);return '<tr><td class="nmc">'+hl(u.label,q)+'<div class="sub mono">'+esc(tokD)+'</div></td><td><span class="mk acc">'+esc(u.role)+'</span></td><td>'+hl(u.scope||'—',q)+'</td><td><div style="display:flex;gap:4px;flex-wrap:wrap">'+(u.perms.can_edit_daily_anytime?'<span class="mk acc wrap">'+ic('unlock')+'Свободная правка</span>':'')+(u.perms.canViewPortfolio?'<span class="mk info">Портфолио</span>':'')+(u.perms.can_admin_users?'<span class="mk mute">Админ</span>':'')+'</div></td><td><span class="mk '+(u.status==='Активен'?'ok':'bad')+'">'+esc(u.status)+'</span></td><td class="r">'+esc(u.visits)+'<div class="sub">'+esc(u.last)+'</div></td><td><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn sm" data-act="copy" data-url="'+esc(u.link)+'">'+ic('copy')+'Ссылка</button>'+(u.role!=='DEV_ROOT'?'<button class="btn sm '+(u.perms.can_edit_daily_anytime?'danger':'pri')+' edit" data-act="grantanytime" data-row="'+u.row+'">'+ic(u.perms.can_edit_daily_anytime?'shield':'unlock')+(u.perms.can_edit_daily_anytime?'Отозвать':'Свободная правка')+'</button><button class="btn sm edit" data-act="toggleuser" data-row="'+u.row+'">'+(u.status==='Активен'?'Отключить':'Включить')+'</button><button class="btn sm edit" data-act="perm" data-row="'+u.row+'">'+ic('key')+'Права</button><button class="btn sm edit" data-act="rotate" data-row="'+u.row+'" aria-label="Перевыпустить ссылку" title="Перевыпустить ссылку">'+ic('sync')+'</button>':'')+'</div></td></tr>'}).join(''):'<tr><td colspan="7"><div class="empty"><div class="fr">'+ic('users')+'</div><b>Пользователи не найдены</b></div></td></tr>')+'</tbody></table></div></div>'+
 '<div class="card edit"><div class="cardhead"><span class="t">'+ic('helmet')+'Новый подрядчик / договор</span><span class="caps">Справка + Расчеты + журнал + два доступа</span></div><div style="padding:11px 13px"><div class="tools" style="justify-content:flex-start"><input type="text" id="ncName" placeholder="Наименование *" style="max-width:222px"><input type="text" id="ncObj" placeholder="Объект *" style="max-width:188px"><input type="text" id="ncWork" placeholder="Вид работ *" style="max-width:212px"><input type="text" id="ncStart" placeholder="Начало ДД.ММ.ГГГГ" style="max-width:150px"><input type="text" id="ncEnd" placeholder="Окончание ДД.ММ.ГГГГ" style="max-width:160px"><input type="text" id="ncSum" placeholder="Сумма, ₽" style="max-width:138px"><button class="btn pri" data-act="createctr">'+ic('plus')+'Создать</button></div><div class="stat" id="ncStatus" style="margin-top:7px"></div><div id="ncLinks"></div></div></div>'+
-'<div class="card edit"><div class="cardhead"><span class="t">'+ic('crane')+'Формы подрядчиков · книги смет</span><button class="btn sm pri" data-act="dsopen">'+ic('plus')+'Подключить книгу</button></div><div class="tw"><table><thead><tr><th>Подрядчик</th><th>Книга</th><th>Лист</th><th>Статус</th><th>Действия</th></tr></thead><tbody>'+(S.forms.length?S.forms.map(function(x){return '<tr><td class="nmc">'+esc(x.ctr)+'</td><td>'+esc(x.bookTitle)+(x.available===false?' <span class="mk bad">нет доступа</span>':'')+'</td><td><span class="mk acc">'+esc(x.sheet)+'</span></td><td><span class="mk '+(x.status==='Активна'?'ok':'bad')+'">'+esc(x.status)+'</span></td><td><div style="display:flex;gap:5px"><button class="btn sm edit" data-act="wftoggle" data-row="'+x.row+'">'+(x.status==='Активна'?'Отключить':'Включить')+'</button><button class="btn sm danger edit" data-act="wfdel" data-row="'+x.row+'">'+ic('trash')+'</button></div></td></tr>'}).join(''):'<tr><td colspan="5"><div class="sub" style="padding:11px">Книги смет не подключены.</div></td></tr>')+'</tbody></table></div></div>'+
+'<div class="card edit"><div class="cardhead"><span class="t">'+ic('crane')+'Формы подрядчиков · книги смет</span><button class="btn sm pri" data-act="dsopen">'+ic('plus')+'Подключить книгу</button></div><div class="tw"><table><thead><tr><th>Подрядчик</th><th>Книга</th><th>Лист</th><th>Статус</th><th>Действия</th></tr></thead><tbody>'+(S.forms.length?S.forms.map(function(x){return '<tr><td class="nmc">'+esc(x.ctr)+'</td><td>'+esc(x.bookTitle)+(x.available===false?' <span class="mk bad">нет доступа</span>':'')+'</td><td><span class="mk acc">'+esc(x.sheet)+'</span></td><td><span class="mk '+(x.status==='Активна'?'ok':'bad')+'">'+esc(x.status)+'</span></td><td><div style="display:flex;gap:5px"><button class="btn sm edit" data-act="wftoggle" data-row="'+x.row+'">'+(x.status==='Активна'?'Отключить':'Включить')+'</button><button class="btn sm danger edit" data-act="wfdel" data-row="'+x.row+'" aria-label="Удалить подключение книги" title="Удалить подключение книги">'+ic('trash')+'</button></div></td></tr>'}).join(''):'<tr><td colspan="5"><div class="sub" style="padding:11px">Книги смет не подключены.</div></td></tr>')+'</tbody></table></div></div>'+
 '<div class="card edit"><div class="cardhead"><span class="t">'+ic('trash')+'Обслуживание и очистка</span><span class="caps">только DEV_ROOT</span></div><div style="padding:11px 13px"><div class="tools" style="justify-content:flex-start"><button class="btn" data-act="purgeold">'+ic('clock')+'Логи &gt; 365 дн.</button><button class="btn danger" data-act="purgeall">'+ic('trash')+'Все логи</button><button class="btn danger" data-act="purgeaudit">'+ic('trash')+'Журнал аудита</button></div></div></div>'+
 '<div class="card"><div class="cardhead"><span class="t">'+ic('shield')+'Журнал аудита правок</span><span class="caps">'+S.audit.length+' записей</span></div><div class="tw vh"><table><thead><tr><th>Время</th><th>Автор</th><th>Сущность</th><th>ID</th><th>Поле</th><th>Было</th><th>Стало</th></tr></thead><tbody>'+(S.audit.length?S.audit.map(function(t){return '<tr><td class="sub mono" style="white-space:nowrap">'+esc(t.time)+'</td><td class="nmc">'+esc(t.author)+'<div class="sub">'+esc(t.role)+'</div></td><td>'+esc(t.entity)+'</td><td class="sub mono">'+esc(t.id)+'</td><td>'+esc(t.field)+'</td><td class="sub" style="max-width:200px;overflow-wrap:anywhere">'+esc(t.before)+'</td><td class="sub" style="max-width:200px;overflow-wrap:anywhere">'+esc(t.after)+'</td></tr>'}).join(''):'<tr><td colspan="7"><div class="sub" style="padding:11px">Журнал пуст.</div></td></tr>')+'</tbody></table></div></div>'+
-'<div class="card"><div class="cardhead"><span class="t">'+ic('clock')+'Журнал посещений и действий</span></div><div class="tw vh"><table><thead><tr><th>Время</th><th>Пользователь</th><th>Роль</th><th>Действие</th></tr></thead><tbody>'+(S.logs.length?S.logs.map(function(l){return '<tr><td class="sub mono" style="white-space:nowrap">'+esc(l.time)+'</td><td class="nmc">'+esc(l.user)+'</td><td><span class="mk mute">'+esc(l.role)+'</span></td><td>'+esc(l.action)+'</td></tr>'}).join(''):'<tr><td colspan="4"><div class="sub" style="padding:11px">Журнал пуст.</div></td></tr>')+'</tbody></table></div></div>'}
+'<div class="card"><div class="cardhead"><span class="t">'+ic('clock')+'Журнал посещений и действий</span></div><div class="tw vh"><table><thead><tr><th>Время</th><th>Пользователь</th><th>Роль</th><th>Действие</th></tr></thead><tbody>'+(S.logs.length?S.logs.map(function(l){return '<tr><td class="sub mono" style="white-space:nowrap">'+esc(l.time)+'</td><td class="nmc">'+esc(l.user)+'</td><td><span class="mk mute">'+esc(l.role)+'</span></td><td>'+esc(l.action)+'</td></tr>'}).join(''):'<tr><td colspan="4"><div class="sub" style="padding:11px">Журнал пуст.</div></td></tr>')+'</tbody></table></div></div>';if(realIsDev_())syncPvCtrSel_('pvRoleSel','pvCtrSel')}
 function pushAudit(entity,id,field,before,after){S.audit.unshift({time:TODAY+' '+new Date().toTimeString().slice(0,5),author:S.user.label,role:S.user.role,entity:entity,id:id,field:field,before:String(before),after:String(after)});mark('admin')}
 function openDr(t,s,b,f){if($('mRegulate'))$('mRegulate').classList.remove('on');$('drt').textContent=t;$('drs').textContent=s||'';$('drb').innerHTML=b;$('drf').innerHTML=f||'';$('dr').classList.add('on');$('drscrim').classList.add('on')}
 function closeDr(){$('dr').classList.remove('on');$('drscrim').classList.remove('on');S.dr=null}
@@ -3559,6 +3788,25 @@ add('101 DEV_ROOT управляет рассылкой, шаблонами и �
 S.user=Object.assign({},uSave,{role:'DEV_ROOT',scope:'',label:'DEV'});openNotifHub_('control');var hasControls=!!$('nhDailyEn')&&!!$('nhWeeklyEn')&&!!$('nhDailySubj')&&!!$('nhDailyBody')&&!!$('nhWeeklySubj')&&!!$('nhWeeklyBody');openNotifHub_('progress');var hasPause=($('nhBody').innerHTML||'').indexOf('nhctrpause')>=0;$('mNotifHub').classList.remove('on');return ctrBlocked&&hasControls&&hasPause}finally{S.user=uSave}});
 add('102 Полные права редактора для DEV_ROOT во всех разделах и документах',function(){var uSave=S.user;try{S.user=Object.assign({},uSave,{role:'DEV_ROOT',scope:'',label:'DEV',perms:permsOff()});return canRegEdit()&&canFinEdit()&&canDailyEdit()&&canWeeklyEdit()&&canConcEdit()&&canEditCard({ctr:'Любой',editable:false,windowOpen:false})&&!isReadOnlyRole()}finally{S.user=uSave}});
 add('103 Режим предпросмотра ролей, управление триггерами, дайджестом и удалением отчётов недели',function(){var uSave=S.user,okAll=false;try{S.user=Object.assign({},uSave,{role:'DEV_ROOT',scope:'',label:'DEV'});var ctr1=S.contractors[0]?S.contractors[0].ctr:'Тест';startRolePreview_('CONTRACTOR',ctr1);var isPreviewActive=!!S.preview&&S.user.role==='CONTRACTOR'&&!isDev()&&realIsDev_()&&$('pvBar').style.display!=='none';exitRolePreview_();var isPreviewExited=!S.preview&&isDev()&&$('pvBar').style.display==='none';openNotifHub_('control');var hasTriggers=$('nhBody').innerHTML.indexOf('synctriggers')>=0;var hasDigest=!!$('nhDigestEn')&&!!$('nhDigestEmails')&&$('nhBody').innerHTML.indexOf('digest_morning')>=0&&$('nhBody').innerHTML.indexOf('digest_evening')>=0;openNotifHub_('map');var hasPurgeMap=$('nhBody').innerHTML.indexOf('nhpurgelog')>=0;$('mNotifHub').classList.remove('on');var hasMobUi=!!$('mobBtnUi');okAll=isPreviewActive&&isPreviewExited&&hasTriggers&&hasDigest&&hasPurgeMap&&hasMobUi}finally{if(S.preview)exitRolePreview_();S.user=uSave}return okAll});
+add('104 Единая панель разработчика #mDevHub, валидация дайджеста, rowNumber недели и vorSheets',function(){var sh=document.querySelector('.shell'),mD=$('mDevHub');if(!mD||(sh&&sh.contains(mD)))return false;var uSave=S.user,ok=false;try{
+S.user=Object.assign({},uSave,{role:'CONTRACTOR',scope:'Тест',label:'Подрядчик'});
+openDevHub_('monitor');var blocked=!mD.classList.contains('on');
+S.user=Object.assign({},uSave,{role:'DEV_ROOT',scope:'',label:'DEV'});
+openDevHub_('monitor');var hMon=mD.classList.contains('on')&&$('dhBody').innerHTML.indexOf('onEditTrigger')>=0&&$('dhBody').innerHTML.indexOf('onChangeTrigger')>=0;
+openDevHub_('notif');var hNotif=!!$('dhDailyEn')&&!!$('dhWeeklyEn')&&!!$('dhDigestEn')&&!!$('dhDigestEmails');
+openDevHub_('roles');var hRoles=!!$('dhPvRoleSel')&&!!$('dhPvCtrSel')&&$('dhBody').innerHTML.indexOf('dhuieditor')>=0;
+openDevHub_('system');var hSys=$('dhBody').innerHTML.indexOf('flushcache')>=0&&$('dhBody').innerHTML.indexOf('dhselftest')>=0;
+mD.classList.remove('on');
+var badDig=false,emptyDig=false;
+try{demoSaveNotifSettings_({digestEmails:'bad-email'})}catch(e){badDig=true}
+try{demoSaveNotifSettings_({digestEnabled:true,digestEmails:''})}catch(e){emptyDig=true}
+var wkR=demoApi('submitWeeklyReport',{});
+var sysSt=demoApi('adminSystemStatus',{});
+var fcOk=demoApi('adminFlushCache',{}).vorSheets!=null;
+var srcAll=Array.from(document.querySelectorAll('script')).map(function(s){return s.textContent||''}).join('\n');
+var noOldBug=srcAll.indexOf('r.'+'rebuiltCount')<0;
+ok=blocked&&hMon&&hNotif&&hRoles&&hSys&&badDig&&emptyDig&&wkR&&wkR.rowNumber>0&&sysSt&&sysSt.triggers&&sysSt.triggers.totalManaged===7&&fcOk&&noOldBug;
+}finally{if(mD)mD.classList.remove('on');S.user=uSave}return ok});
 S.user=old;
 var pass=c.filter(function(x){return x.ok}).length,pc=Math.round(pass/c.length*100);
 $('testBody').innerHTML='<div style="display:flex;gap:16px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><svg viewBox="0 0 36 36" width="84" height="84"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--rz)" stroke-width="2.6"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="'+(pass<c.length?'var(--bad)':'var(--ok)')+'" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="'+pc+' 100" transform="rotate(-90 18 18)"/><text x="18" y="20.5" text-anchor="middle" font-size="8" font-family="monospace" fill="currentColor">'+pc+'%</text></svg><div><div class="serif" style="font-size:22px;font-weight:600">'+pass+' из '+c.length+' проверок пройдено</div><div class="sub">'+TODAY+' · режим '+(live?'боевой (Google Sheets)':'демонстрационный')+'</div></div>'+(live&&isDev()?'<button class="btn" data-act="srvtest">'+ic('shield')+'Серверный самотест</button>':'')+'</div><div id="srvTest"></div>'+c.map(function(x){return '<div class="tcase"><span class="tmk '+(x.ok?'ok':'no')+'">'+(x.ok?'✓':'✕')+'</span><div style="flex:1"><b>'+esc(x.n)+'</b><div class="sub">'+esc(x.info)+'</div></div></div>'}).join('');
@@ -3593,6 +3841,7 @@ if(al.indexOf('finance')>=0)items.push({t:'Сверка со сметами',s:'
 if(al.indexOf('journal')>=0)items.push({t:'Обновить текущую дату журнала',s:'Действие',n:'⟳',fn:function(){ensureDay(S.date,true);go('journal')}});
 if(al.indexOf('vor')>=0)items.push({t:'Полный экран смет',s:'Оформление',n:'⤢',fn:function(){go('vor');document.body.classList.add('full');if(S.vor)vorDraw()}});
 items.push({t:'Сменить основу',s:'Оформление',n:'◐',fn:function(){setTheme(S.ui.theme==='dark'?'light':'dark')}},{t:'Скрыть/показать панель оформления',s:'Оформление',n:'⚙',fn:function(){setCfg(!S.ui.cfg)}},{t:'Сбросить оформление',s:'Оформление',n:'↺',fn:vizReset},{t:'Случайный вариант',s:'Оформление',n:'⚄',fn:vizRandom},{t:'Экспорт настроек',s:'Оформление',n:'↓',fn:vizExport});
+if(realIsDev_())items.push({t:'Панель контроля разработчика (мониторинг)',s:'DEV_ROOT',n:'👑',fn:function(){openDevHub_('monitor')}},{t:'Редактор окон и текста интерфейса',s:'DEV_ROOT',n:'✎',fn:function(){if(window.__RWB_UI_API)window.__RWB_UI_API.open()}});
 if(isDev()){items.push({t:'Самотест системы',s:'Админ',n:'✓',fn:selfTest},{t:'Подключить книгу смет',s:'Админ',n:'⌗',fn:function(){go('admin');setTimeout(dsOpen,200)}},{t:'Акцент только на сегодняшней дате',s:'Админ',n:'◉',fn:function(){call('highlightToday',{}).then(function(r){toast('Акцент даты: '+r.today+' · выделено блоков '+r.painted+', снято '+r.cleared,'ok')}).catch(fail)}});
 S.users.filter(function(u){return u.role==='CONTRACTOR'}).forEach(function(u){items.push({t:(u.perms.can_edit_daily_anytime?'Отозвать':'Выдать')+' свободную правку: '+u.label,s:'Права',n:'⚿',fn:function(){go('admin');setTimeout(function(){grantAnytime(u.row)},200)}})})}
 if(al.indexOf('summary')>=0)S.contractors.forEach(function(c,i){items.push({t:c.ctr+' — '+c.work,s:c.obj,n:String(i+1).padStart(2,'0'),fn:function(){go('summary');sumDrawer(c.id)}})});
@@ -3676,7 +3925,9 @@ if(t.id==='tGrid'){S.ui.grid=t.checked;applyUI();return}
 if(t.id==='tMotion'){S.ui.motion=t.checked;applyUI();return}
 if(t.id==='selFont'){S.ui.font=t.value;applyUI();return}
 if(t.id==='ceCtrSel'){loadCtrEmailFields_(t.value);return}
-if(t.id==='nhDailyEn'||t.id==='nhWeeklyEn'){var lb=t.parentElement;if(lb&&lb.lastChild&&lb.lastChild.nodeType===3)lb.lastChild.nodeValue=t.checked?'Включён':'Отключён';return}
+if(t.id==='nhDailyEn'||t.id==='nhWeeklyEn'||t.id==='nhDigestEn'||t.id==='dhDailyEn'||t.id==='dhWeeklyEn'||t.id==='dhDigestEn'){var lb=t.parentElement;if(lb&&lb.lastChild&&lb.lastChild.nodeType===3)lb.lastChild.nodeValue=t.checked?'Включён':'Отключён';return}
+if(t.id==='pvRoleSel'){syncPvCtrSel_('pvRoleSel','pvCtrSel');return}
+if(t.id==='dhPvRoleSel'){syncPvCtrSel_('dhPvRoleSel','dhPvCtrSel');return}
 if(t.id==='nuRole'){var na=$('nuAnytime'),nw=$('nuAnyWrap');var dis=(ROLE_FORBIDDEN[t.value]||[]).indexOf('can_edit_daily_anytime')>=0;if(na){if(dis)na.checked=false;na.disabled=dis}if(nw)nw.style.opacity=dis?'.45':'1';return}
 if(t.id==='sumAll'){var rows=sumRows();if(t.checked)rows.forEach(function(r){S.sel.sum.add(r.id)});else S.sel.sum.clear();syncSumSelection();return}
 if(t.classList.contains('sumsel')){t.checked?S.sel.sum.add(t.dataset.id):S.sel.sum.delete(t.dataset.id);syncSumSelection();return}
@@ -3690,7 +3941,7 @@ if(t.dataset&&t.dataset.ksf==='paid'){ksFieldInput(t);return}
 var ff=t.dataset.f;if(ff){S.f[ff]=t.value;if(ff[0]==='s')preserveScroll(sumTable);else if(ff[0]==='j')preserveScroll(jrCards);else if(ff[0]==='f')preserveScroll(function(){finCards();finBanner()});else if(ff==='dq'||ff==='dCtr')preserveScroll(function(){mark('dev');paint()});else if(ff[0]==='p')preserveScroll(function(){S.pfShown=60;renderPF()})}else return});
 document.addEventListener('click',function(e){
 if(e.target.id==='tour'&&S.tour){tourEnd(false);return}
-if(e.target.classList.contains('scrim')&&['mRegulate','mKs','mNewDs','mTest','mKeys','mMobMenu','mCtrEmail','mNotifHub','mNoteEdit','mUiEditor'].indexOf(e.target.id)>=0){e.target.classList.remove('on');return}
+if(e.target.classList.contains('scrim')&&['mRegulate','mKs','mNewDs','mTest','mKeys','mMobMenu','mCtrEmail','mNotifHub','mNoteEdit','mUiEditor','mDevHub'].indexOf(e.target.id)>=0){e.target.classList.remove('on');return}
 if(e.target.classList.contains('sumsel')||e.target.classList.contains('vsel'))return;
 var scell=e.target.closest&&e.target.closest('td.selcell');
 if(scell&&!e.target.closest('button,a')){var cb=scell.querySelector('input.sumsel');if(cb&&e.target!==cb){cb.checked=!cb.checked;cb.checked?S.sel.sum.add(cb.dataset.id):S.sel.sum.delete(cb.dataset.id);syncSumSelection()}return}
@@ -3707,9 +3958,9 @@ switch(a){
 case 'tab':go(d.tab);break;
 case 'totop':scrollToTop(true);break;
 case 'twscroll':var tn=el.closest('.tw-nav'),bx=tn&&tn.nextElementSibling,tw=bx&&(bx.classList.contains('tw')?bx:bx.querySelector('.tw'));if(tw){var step=Math.max(220,Math.round(tw.clientWidth*0.65));tw.scrollBy({left:(+d.dir||1)*step,behavior:'smooth'})}break;
-case 'mobmenu':navBuild();var mw=$('mobWho');if(mw&&S.user)mw.textContent=S.user.label+' · '+S.user.roleLabel;if($('mobBtnDaily'))$('mobBtnDaily').style.display=canDailyEdit()?'':'none';if($('mobBtnEmail'))$('mobBtnEmail').style.display=(S.user&&(S.user.role==='CONTRACTOR'||S.user.role==='DEV_ROOT'))?'':'none';if($('mobBtnEco'))$('mobBtnEco').style.display='';if($('mobBtnVor'))$('mobBtnVor').style.display=allowed().indexOf('vor')>=0?'':'none';if($('mobBtnSelf'))$('mobBtnSelf').style.display=isDev()?'':'none';if($('mobBtnUi'))$('mobBtnUi').style.display=realIsDev_()?'':'none';$('mMobMenu').classList.add('on');break;
+case 'mobmenu':navBuild();var mw=$('mobWho');if(mw&&S.user)mw.textContent=S.user.label+' · '+S.user.roleLabel;if($('mobBtnDaily'))$('mobBtnDaily').style.display=canDailyEdit()?'':'none';if($('mobBtnEmail'))$('mobBtnEmail').style.display=(S.user&&(S.user.role==='CONTRACTOR'||S.user.role==='DEV_ROOT'))?'':'none';if($('mobBtnEco'))$('mobBtnEco').style.display='';if($('mobBtnVor'))$('mobBtnVor').style.display=allowed().indexOf('vor')>=0?'':'none';if($('mobBtnSelf'))$('mobBtnSelf').style.display=isDev()?'':'none';if($('mobBtnUi'))$('mobBtnUi').style.display=realIsDev_()?'':'none';if($('mobBtnDevHub'))$('mobBtnDevHub').style.display=realIsDev_()?'':'none';$('mMobMenu').classList.add('on');break;
 case 'mobtab':$('mMobMenu').classList.remove('on');go(d.tab);break;
-case 'mobact':$('mMobMenu').classList.remove('on');var ms=d.sub;if(ms==='totop')scrollToTop(true);else if(ms==='daily'&&canDailyEdit())openDaily();else if(ms==='ctremail')openCtrEmail_();else if(ms==='notifhub')openNotifHub_();else if(ms==='uieditor'&&realIsDev_()){if(window.__RWB_UI_API)window.__RWB_UI_API.open()}else if(ms==='vor'&&allowed().indexOf('vor')>=0)go('vor');else if(ms==='theme')setTheme(S.ui.theme==='dark'?'light':'dark');else if(ms==='hints'){var hb=$('bHints');if(hb)hb.click()}else if(ms==='cfg')setCfg(!S.ui.cfg);else if(ms==='tour')tourStart();else if(ms==='keys'){var kb=document.querySelector('[data-act="keys"]');if(kb)kb.click()}else if(ms==='palette')palOpen();else if(ms==='selftest'&&isDev())selfTest();break;
+case 'mobact':$('mMobMenu').classList.remove('on');var ms=d.sub;if(ms==='totop')scrollToTop(true);else if(ms==='daily'&&canDailyEdit())openDaily();else if(ms==='ctremail')openCtrEmail_();else if(ms==='notifhub')openNotifHub_();else if(ms==='devhub'&&realIsDev_())openDevHub_('monitor');else if(ms==='uieditor'&&realIsDev_()){if(window.__RWB_UI_API)window.__RWB_UI_API.open()}else if(ms==='vor'&&allowed().indexOf('vor')>=0)go('vor');else if(ms==='theme')setTheme(S.ui.theme==='dark'?'light':'dark');else if(ms==='hints'){var hb=$('bHints');if(hb)hb.click()}else if(ms==='cfg')setCfg(!S.ui.cfg);else if(ms==='tour')tourStart();else if(ms==='keys'){var kb=document.querySelector('[data-act="keys"]');if(kb)kb.click()}else if(ms==='palette')palOpen();else if(ms==='selftest'&&isDev())selfTest();break;
 case 'refresh':setBusy(true,'Синхронизация…');
 if(REMOTE){call('refresh',{date:S.date}).then(function(r){adoptLive(r);markAll();setBusy(false,'Актуально');paint();toast('Данные обновлены','ok');idle(function(){loadIndex();vorTotalsAll(true);ensureCtx(true)})}).catch(fail)}
 else setTimeout(function(){setBusy(false,'Актуально');markAll();paint();toast('Данные обновлены','ok')},250);break;
@@ -3769,7 +4020,7 @@ case 'alertok':$('mAlert').classList.remove('on');break;
 case 'daysum':daySummary();break;
 case 'sumdr':if($('mRegulate'))$('mRegulate').classList.remove('on');sumDrawer(d.id);break;
 case 'jrdr':jrDrawer(+d.row);break;
-case 'drtab':S.dr.tab=d.v;var dr=S.contractors.filter(function(x){return x.id===S.dr.id})[0];if(dr)drCtr(dr);break;
+case 'drtab':if(!S.dr)break;S.dr.tab=d.v;var dr=S.contractors.filter(function(x){return x.id===S.dr.id})[0];if(dr)drCtr(dr);break;
 case 'closedr':closeDr();break;
 case 'deepjr':var dj=S.contractors.filter(function(x){return x.id===d.id})[0];if(!dj)break;if($('mRegulate'))$('mRegulate').classList.remove('on');S.f.jCtr=dj.ctr;S.view.jr='all';closeDr();mark('journal');go('journal');break;
 case 'deepvor':var dv2=S.contractors.filter(function(x){return x.id===d.id})[0];if(dv2){var dm=vorMatch(dv2);if(!dm){toast('Смета ВОР для «'+dv2.work+'» не привязана','err');break}if($('mRegulate'))$('mRegulate').classList.remove('on');closeDr();S.sheet={book:dm.t.book,name:dm.t.sheet};mark('vor');go('vor')}break;
@@ -3879,7 +4130,8 @@ try{await call('purgePhoto',{fileId:px.id});toast('Фото удалено','ok'
 case 'selftest':selfTest();break;
 case 'srvtest':srvTest();break;
 case 'dsopen':dsOpen();break;case 'dsprobe':dsProbe();break;case 'dsadd':dsAdd();break;
-case 'indexdrive':if(!isDev()){toast('Индексация Диска доступна только DEV_ROOT','err');break}setBusy(true,'Индексация Диска…');Promise.all([call('indexDrive',{}),call('indexPhotos',{})]).then(function(){setBusy(false,'Актуально');S.loaded.pf=false;mark('portfolio');toast('Индексация выполнена','ok');if(S.tab==='portfolio')paint()}).catch(fail);break;
+case 'indexdrive':if(!isDev()){toast('Индексация Диска доступна только DEV_ROOT','err');break}setBusy(true,'Индексация Диска…');Promise.all([call('indexDrive',{}),call('indexPhotos',{})]).then(function(){setBusy(false,'Актуально');S.loaded.pf=false;mark('portfolio');if($('mDevHub').classList.contains('on'))dhRefresh_(true);toast('Индексация выполнена','ok');if(S.tab==='portfolio')paint()}).catch(fail);break;
+case 'indexphotos':if(!isDev()){toast('Индексация фото доступна только DEV_ROOT','err');break}setBusy(true,'Индексация фото…');call('indexPhotos',{}).then(function(){setBusy(false,'Актуально');S.loaded.pf=false;mark('portfolio');if($('mDevHub').classList.contains('on'))dhRefresh_(true);toast('Индекс фото обновлён','ok');if(S.tab==='portfolio')paint()}).catch(fail);break;
 case 'createuser':var nl=$('nuLabel').value.trim(),nrole=$('nuRole').value,nscope=$('nuScope').value.trim(),nany=$('nuAnytime').checked;
 if(!nl){toast('Укажите имя пользователя','err');break}
 if(nrole==='DEV_ROOT'){toast('Создание DEV_ROOT через интерфейс запрещено','err');break}
@@ -3917,27 +4169,43 @@ call('adminToggleForm',{rowNumber:wf.row}).then(function(r){adoptForms(r);mark('
 case 'wfdel':var wfi=S.forms.findIndex(function(x){return x.row===+d.row});if(wfi<0)break;
 confirmDo('Удалить форму из реестра?','Данные книги смет не затрагиваются.',false,function(){var wrm=S.forms.splice(wfi,1)[0];mark('admin');paint();
 call('adminRemoveForm',{rowNumber:wrm.row}).then(function(r){adoptForms(r);mark('admin','vor');paint();toast('Форма удалена','ok',function(){S.forms.splice(wfi,0,wrm);mark('admin');paint()})}).catch(function(e2){S.forms.splice(wfi,0,wrm);mark('admin');paint();fail(e2)})});break;
-case 'purgeold':confirmDo('Очистить логи старше 365 дней?','Записи старше года будут удалены.',false,function(){call('purgeLogs',{mode:'older',olderThanDays:365}).then(function(r){if(r&&r.admin)adoptAdmin(r.admin);mark('admin');paint();toast('Удалено записей: '+(r.removed||0),'ok')}).catch(fail)});break;
-case 'purgeall':confirmDo('Очистить все логи?','Журнал посещений и идемпотентность будут очищены.',true,function(){call('purgeLogs',{mode:'all'}).then(function(r){S.logs=[];mark('admin');paint();toast('Удалено записей: '+(r.removed||0),'ok')}).catch(fail)});break;
+case 'purgeold':confirmDo('Очистить логи старше 365 дней?','Записи старше года будут удалены.',false,function(){call('purgeLogs',{mode:'older',olderThanDays:365}).then(function(r){if(r&&r.admin)adoptAdmin(r.admin);mark('admin');paint();if($('mDevHub').classList.contains('on'))dhRefresh_(true);toast('Удалено записей: '+(r.removed||0),'ok')}).catch(fail)});break;
+case 'purgeall':confirmDo('Очистить все логи?','Журнал посещений и идемпотентность будут очищены.',true,function(){call('purgeLogs',{mode:'all'}).then(function(r){S.logs=[];mark('admin');paint();if($('mDevHub').classList.contains('on'))dhRefresh_(true);toast('Удалено записей: '+(r.removed||0),'ok')}).catch(fail)});break;
 case 'purgeaudit':confirmDo('Очистить журнал аудита?','Все записи «было → стало» будут удалены.',true,function(){var snap=S.audit.slice();S.audit=[];mark('admin');paint();
-call('purgeAudit',{}).then(function(){toast('Журнал аудита очищен','ok',function(){S.audit=snap;mark('admin');paint()})}).catch(function(e2){S.audit=snap;mark('admin');paint();fail(e2)})});break;
+call('purgeAudit',{}).then(function(){if($('mDevHub').classList.contains('on'))dhRefresh_(true);toast('Журнал аудита очищен','ok',function(){S.audit=snap;mark('admin');paint()})}).catch(function(e2){S.audit=snap;mark('admin');paint();fail(e2)})});break;
 case 'newctr':go('admin');setTimeout(function(){var n2=$('ncName');if(n2){n2.focus();n2.scrollIntoView({block:'center',behavior:'smooth'})}},180);break;
 case 'cfmgo':if($('cfmGo').dataset.typed==='1'&&$('cfmType').value.trim().toUpperCase()!=='УДАЛИТЬ'){toast('Введите слово УДАЛИТЬ','err');break}$('mConfirm').classList.remove('on');var cf=cfmFn;cfmFn=null;if(cf)cf();break;
 case 'ctremail':openCtrEmail_(d.ctr||'');break;
 case 'savectremail':saveCtrEmail_(el);break;
+case 'devhub':openDevHub_(d.tab||'');break;
+case 'dhtab':S.dh.tab=d.v||'monitor';renderDevHub_();break;
+case 'dhrefresh':press(el,true,'Обновление…');dhRefresh_(true).then(function(){press(el,false);toast('Мониторинг обновлён','ok')}).catch(function(e2){press(el,false);fail(e2)});break;
+case 'dhsavenotif':if(!isDev()){toast('Доступ только для DEV_ROOT','err');break}
+press(el,true,'Сохранение…');call('saveNotificationSettings',{dailyEnabled:!!($('dhDailyEn')&&$('dhDailyEn').checked),weeklyEnabled:!!($('dhWeeklyEn')&&$('dhWeeklyEn').checked),digestEnabled:!!($('dhDigestEn')&&$('dhDigestEn').checked),digestEmails:$('dhDigestEmails')?$('dhDigestEmails').value:''}).then(function(r){press(el,false);if(r&&r.ecosystem)S.ecosystem=r.ecosystem;if(S.dh.status){S.dh.status.notifSettings=r.settings;S.dh.status.notifStats=r.ecosystem&&r.ecosystem.stats}syncNotifIndicators_();renderDevHub_();if($('mNotifHub').classList.contains('on'))renderNotifHub_();toast('Режим рассылок и email дайджеста сохранены','ok')}).catch(function(e2){press(el,false);fail(e2)});break;
+case 'dhopenctrl':$('mDevHub').classList.remove('on');openNotifHub_('control');break;
+case 'dhopenmap':$('mDevHub').classList.remove('on');S.nh.ms='all';openNotifHub_('map');break;
+case 'dhopenmaperr':$('mDevHub').classList.remove('on');S.nh.ms='err';openNotifHub_('map');break;
+case 'dhopenprog':$('mDevHub').classList.remove('on');S.nh.pf='noemail';openNotifHub_('progress');break;
+case 'dhstartpv':if(!realIsDev_()){toast('Только для DEV_ROOT','err');break}
+startRolePreview_($('dhPvRoleSel')?$('dhPvRoleSel').value:'CONTRACTOR',$('dhPvCtrSel')?$('dhPvCtrSel').value:'');break;
+case 'dhuieditor':$('mDevHub').classList.remove('on');if(window.__RWB_UI_API)window.__RWB_UI_API.open();break;
+case 'dhgoadmin':$('mDevHub').classList.remove('on');go('admin');break;
+case 'dhnewds':$('mDevHub').classList.remove('on');openNewDs();break;
+case 'dhdsopen':$('mDevHub').classList.remove('on');go('admin');setTimeout(dsOpen,120);break;
+case 'dhselftest':$('mDevHub').classList.remove('on');selfTest();break;
 case 'notifhub':openNotifHub_(d.tab||'');break;
-case 'nhrefresh':press(el,true,'Обновление…');ensureEco_(true).then(function(){press(el,false);renderNotifHub_();toast('Статус уведомлений обновлён','ok')}).catch(function(e2){press(el,false);fail(e2)});break;
+case 'nhrefresh':press(el,true,'Обновление…');ensureEco_(true).then(function(){press(el,false);renderNotifHub_();if($('mDevHub').classList.contains('on'))renderDevHub_();toast('Статус уведомлений обновлён','ok')}).catch(function(e2){press(el,false);fail(e2)});break;
 case 'nhpurgelog':if(!isDev()){toast('Только для DEV_ROOT','err');break}
-confirmDo('Очистить журнал отправленных уведомлений?','Все строки истории отправки из листа «Уведомления» будут удалены.',true,function(){
-press(el,true,'Очистка…');call('purgeNotifLog',{mode:'all'}).then(function(r){press(el,false);if(r&&r.ecosystem)S.ecosystem=r.ecosystem;renderNotifHub_();toast('Журнал уведомлений очищен','ok')}).catch(function(e2){press(el,false);fail(e2)});
+confirmDo('Очистить журнал отправленных уведомлений?','Все строки истории отправки из листа «Карта_уведомлений» будут удалены.',true,function(){
+press(el,true,'Очистка…');call('purgeNotifLog',{mode:'all'}).then(function(r){press(el,false);if(r&&r.ecosystem)S.ecosystem=r.ecosystem;renderNotifHub_();if($('mDevHub').classList.contains('on'))dhRefresh_(true);toast('Журнал уведомлений очищен','ok')}).catch(function(e2){press(el,false);fail(e2)});
 });break;
 case 'flushcache':if(!isDev()){toast('Только для DEV_ROOT','err');break}
 confirmDo('Сбросить кэш и пересчитать ВОР?','Кэш PropertiesService и CacheService будет очищен, все итоги смет ВОР пересчитаны заново.',false,function(){
-press(el,true,'Сброс…');call('adminFlushCache',{}).then(function(r){press(el,false);toast('Кэш очищен, материализация ВОР обновлена ('+(r&&r.rebuiltCount!=null?r.rebuiltCount:'все')+' смет)','ok')}).catch(function(e2){press(el,false);fail(e2)});
+press(el,true,'Сброс…');call('adminFlushCache',{}).then(function(r){press(el,false);S.vorCache={};S.loaded={};S.vorTotalsReady=false;markAll();if($('mDevHub').classList.contains('on'))dhRefresh_(true);toast('Кэш очищен (v'+(r&&r.syncVersion?r.syncVersion:'—')+'), пересчитано листов ВОР: '+(r&&r.vorSheets!=null?r.vorSheets:0)+(r&&r.vorError?' · ошибка: '+r.vorError:''),r&&r.vorError?'warn':'ok')}).catch(function(e2){press(el,false);fail(e2)});
 });break;
 case 'synctriggers':if(!isDev()){toast('Только для DEV_ROOT','err');break}
 confirmDo('Проверить и установить 7 триггеров МСК?','Будут проверены и установлены триггеры утренней рутины, материализации ВОР, вечернего дайджеста, дневного и недельного дедлайнов, onEdit и onChange.',false,function(){
-press(el,true,'Установка…');call('adminInstallTriggers',{}).then(function(r){press(el,false);if(r&&r.ecosystem)S.ecosystem=r.ecosystem;renderNotifHub_();toast('Все 7 управляемых триггеров МСК установлены и активны','ok')}).catch(function(e2){press(el,false);fail(e2)});
+press(el,true,'Установка…');call('adminInstallTriggers',{}).then(function(r){press(el,false);if(r&&r.ecosystem)S.ecosystem=r.ecosystem;if(S.dh.status&&r&&r.triggers)S.dh.status.triggers=r.triggers;syncNotifIndicators_();renderNotifHub_();if($('mDevHub').classList.contains('on'))renderDevHub_();toast('Все 7 управляемых триггеров МСК установлены и активны','ok')}).catch(function(e2){press(el,false);fail(e2)});
 });break;
 case 'startpreview':if(!realIsDev_()){toast('Только для DEV_ROOT','err');break}
 var pvR=$('pvRoleSel')?$('pvRoleSel').value:'CONTRACTOR',pvC=$('pvCtrSel')?$('pvCtrSel').value:'';
@@ -3948,17 +4216,17 @@ case 'nhfilter':S.nh[d.k]=d.v||'all';renderNotifHub_();break;
 case 'nheditmail':openCtrEmail_(d.ctr||'');break;
 case 'nhctrpause':if(!isDev()){toast('Доступ только для DEV_ROOT','err');break}
 var pCtr=d.ctr||'',pEn=d.en==='1';press(el,true,'…');
-call('saveContractorEmail',{contractor:pCtr,enabled:pEn,toggleOnly:true}).then(function(r){press(el,false);if(r&&r.ecosystem)S.ecosystem=r.ecosystem;syncNotifIndicators_();renderNotifHub_();toast(pEn?'Уведомления для «'+pCtr+'» включены':'Уведомления для «'+pCtr+'» поставлены на паузу','ok')}).catch(function(e2){press(el,false);fail(e2)});break;
+call('saveContractorEmail',{contractor:pCtr,enabled:pEn,toggleOnly:true}).then(function(r){press(el,false);if(r&&r.ecosystem)S.ecosystem=r.ecosystem;syncNotifIndicators_();renderNotifHub_();if($('mDevHub').classList.contains('on'))renderDevHub_();toast(pEn?'Уведомления для «'+pCtr+'» включены':'Уведомления для «'+pCtr+'» поставлены на паузу','ok')}).catch(function(e2){press(el,false);fail(e2)});break;
 case 'nhinstok':var ti=$(d.tid||''),tok=d.tok||'';if(ti&&tok){var sPos=ti.selectionStart!=null?ti.selectionStart:ti.value.length,ePos=ti.selectionEnd!=null?ti.selectionEnd:ti.value.length;ti.value=ti.value.slice(0,sPos)+tok+ti.value.slice(ePos);ti.focus();try{ti.setSelectionRange(sPos+tok.length,sPos+tok.length)}catch(_){}nhUpdatePreview_()}break;
 case 'nhsavesettings':if(!isDev()){toast('Доступ только для DEV_ROOT','err');break}
 press(el,true,'Сохранение…');
-call('saveNotificationSettings',{dailyEnabled:!!($('nhDailyEn')&&$('nhDailyEn').checked),weeklyEnabled:!!($('nhWeeklyEn')&&$('nhWeeklyEn').checked),digestEnabled:!!($('nhDigestEn')&&$('nhDigestEn').checked),digestEmails:$('nhDigestEmails')?$('nhDigestEmails').value:'',dailySubject:$('nhDailySubj')?$('nhDailySubj').value:'',dailyBody:$('nhDailyBody')?$('nhDailyBody').value:'',weeklySubject:$('nhWeeklySubj')?$('nhWeeklySubj').value:'',weeklyBody:$('nhWeeklyBody')?$('nhWeeklyBody').value:''}).then(function(r){press(el,false);if(r&&r.ecosystem)S.ecosystem=r.ecosystem;renderNotifHub_();toast('Настройки и тексты уведомлений сохранены','ok')}).catch(function(e2){press(el,false);fail(e2)});break;
+call('saveNotificationSettings',{dailyEnabled:!!($('nhDailyEn')&&$('nhDailyEn').checked),weeklyEnabled:!!($('nhWeeklyEn')&&$('nhWeeklyEn').checked),digestEnabled:!!($('nhDigestEn')&&$('nhDigestEn').checked),digestEmails:$('nhDigestEmails')?$('nhDigestEmails').value:'',dailySubject:$('nhDailySubj')?$('nhDailySubj').value:'',dailyBody:$('nhDailyBody')?$('nhDailyBody').value:'',weeklySubject:$('nhWeeklySubj')?$('nhWeeklySubj').value:'',weeklyBody:$('nhWeeklyBody')?$('nhWeeklyBody').value:''}).then(function(r){press(el,false);if(r&&r.ecosystem)S.ecosystem=r.ecosystem;if(S.dh.status){S.dh.status.notifSettings=r.settings}syncNotifIndicators_();renderNotifHub_();if($('mDevHub').classList.contains('on'))renderDevHub_();toast('Настройки и тексты уведомлений сохранены','ok')}).catch(function(e2){press(el,false);fail(e2)});break;
 case 'nhresetsettings':if(!isDev())break;
-confirmDo('Сбросить шаблоны уведомлений?','Тексты и темы писем вернутся к заводским настройкам.',false,function(){press(el,true,'Сброс…');call('saveNotificationSettings',{reset:true}).then(function(r){press(el,false);if(r&&r.ecosystem)S.ecosystem=r.ecosystem;renderNotifHub_();toast('Шаблоны писем сброшены к заводским','ok')}).catch(function(e2){press(el,false);fail(e2)})});break;
+confirmDo('Сбросить шаблоны уведомлений?','Тексты и темы писем вернутся к заводским настройкам.',false,function(){press(el,true,'Сброс…');call('saveNotificationSettings',{reset:true}).then(function(r){press(el,false);if(r&&r.ecosystem)S.ecosystem=r.ecosystem;renderNotifHub_();if($('mDevHub').classList.contains('on'))renderDevHub_();toast('Шаблоны писем сброшены к заводским','ok')}).catch(function(e2){press(el,false);fail(e2)})});break;
 case 'nhmanual':var mMode=d.mode||'daily',stCur=(ecoNow_().settings)||{},mDis=mMode==='weekly'?stCur.weeklyEnabled===false:mMode==='digest_morning'||mMode==='digest_evening'?stCur.digestEnabled===false:stCur.dailyEnabled===false;
 var mTitle=mMode==='weekly'?'Запустить недельный контроль Пн 10:30 МСК?':mMode==='digest_morning'?'Запустить утренний дайджест 06:00 МСК?':mMode==='digest_evening'?'Запустить вечерний дайджест 19:00 МСК?':'Запустить ежедневный контроль 20:00 МСК?';
 var mSub=(mDis?'ВНИМАНИЕ: рассылка сейчас отключена тумблером DEV_ROOT. Нажмите подтверждение для принудительного запуска.':(mMode==='digest_morning'||mMode==='digest_evening')?'Сводка будет отправлена на адреса руководителей: '+(stCur.digestEmails||'не указаны'):'Письма уйдут только тем подрядчикам, кто ещё не сдал отчёт и указал Email.');
-confirmDo(mTitle,mSub,false,function(){press(el,true,'Отправка…');call('runDeadlineNotifications',{mode:mMode,forceEvenIfDisabled:mDis}).then(function(r){press(el,false);if(r&&r.ecosystem)S.ecosystem=r.ecosystem;syncNotifIndicators_();renderNotifHub_();var rs=r&&r.result||{};toast(rs.disabledByDev?(rs.reason||'Отключено разработчиком'):('Проверено: '+(rs.checked||0)+', отправлено: '+(rs.sent||0)+', пропущено: '+(rs.skipped||0)),rs.disabledByDev?'warn':'ok')}).catch(function(e2){press(el,false);fail(e2)})});break;
+confirmDo(mTitle,mSub,false,function(){press(el,true,'Отправка…');call('runDeadlineNotifications',{mode:mMode,forceEvenIfDisabled:mDis}).then(function(r){press(el,false);if(r&&r.ecosystem)S.ecosystem=r.ecosystem;syncNotifIndicators_();renderNotifHub_();if($('mDevHub').classList.contains('on'))renderDevHub_();var rs=r&&r.result||{};toast(rs.disabledByDev?(rs.reason||'Отключено разработчиком'):('Проверено: '+(rs.checked!=null?rs.checked:1)+', отправлено: '+(rs.sent||0)+', пропущено: '+(rs.skipped||0)+(rs.errors?', ошибок: '+rs.errors:'')),rs.disabledByDev?'warn':(rs.errors?'err':'ok'))}).catch(function(e2){press(el,false);fail(e2)})});break;
 case 'nhtestemail':var tCtr=S.user&&S.user.role==='CONTRACTOR'?(S.user.scope||S.user.label):($('ceCtrSel').value||'');if(!tCtr){toast('Выберите подрядчика','err');break}
 var tEm=parseEmailsLocal_($('ceEmails').value).list.join(', ');press(el,true,'Отправка…');
 call('runDeadlineNotifications',{mode:'test_email',contractor:tCtr,emails:tEm}).then(function(r){press(el,false);if(r&&r.ecosystem)S.ecosystem=r.ecosystem;loadCtrEmailFields_(tCtr);if($('mNotifHub').classList.contains('on'))renderNotifHub_();toast('Тестовое письмо отправлено: '+(r&&r.sentTo||tEm),'ok')}).catch(function(e2){press(el,false);fail(e2)});break;

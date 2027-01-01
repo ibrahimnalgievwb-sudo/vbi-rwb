@@ -60,25 +60,52 @@ function onOpen() {
 
 function installManagedTriggersQuiet_() {
   // Удаляем ТОЛЬКО триггеры, которыми управляет модуль — не трогаем recoveryTick и пользовательские триггеры
+  const errors = [];
   ScriptApp.getProjectTriggers().forEach(t => {
-    if (MANAGED_TRIGGERS_.indexOf(t.getHandlerFunction()) >= 0) {
-      ScriptApp.deleteTrigger(t);
+    try {
+      if (MANAGED_TRIGGERS_.indexOf(t.getHandlerFunction()) >= 0) {
+        ScriptApp.deleteTrigger(t);
+      }
+    } catch (e) {
+      errors.push('Удаление триггера: ' + String(e && e.message || e));
     }
   });
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const created = ['dailyMorningRoutine', 'rebuildVorTotalsNow', 'eveningDigestTrigger', 'dailyDeadlineTrigger', 'weeklyDeadlineTrigger', 'onEditTrigger', 'onChangeTrigger'];
   const withTz = b => {
     try { return (b && typeof b.inTimezone === 'function') ? b.inTimezone('Europe/Moscow') : b; }
     catch (e) { return b; }
   };
-  withTz(ScriptApp.newTrigger('dailyMorningRoutine').timeBased().everyDays(1).atHour(6)).create();
-  ScriptApp.newTrigger('rebuildVorTotalsNow').timeBased().everyHours(2).create();
-  withTz(ScriptApp.newTrigger('eveningDigestTrigger').timeBased().everyDays(1).atHour(19)).create();
-  withTz(ScriptApp.newTrigger('dailyDeadlineTrigger').timeBased().everyDays(1).atHour(20)).create();
-  withTz(ScriptApp.newTrigger('weeklyDeadlineTrigger').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(10)).create();
-  ScriptApp.newTrigger('onEditTrigger').forSpreadsheet(ss).onEdit().create();
-  ScriptApp.newTrigger('onChangeTrigger').forSpreadsheet(ss).onChange().create();
-  return { ok: true, installed: created.length, handlers: created, tz: 'Europe/Moscow' };
+  const created = [];
+  const defs = [
+    ['dailyMorningRoutine', () => withTz(ScriptApp.newTrigger('dailyMorningRoutine').timeBased().everyDays(1).atHour(6)).create()],
+    ['rebuildVorTotalsNow', () => ScriptApp.newTrigger('rebuildVorTotalsNow').timeBased().everyHours(2).create()],
+    ['eveningDigestTrigger', () => withTz(ScriptApp.newTrigger('eveningDigestTrigger').timeBased().everyDays(1).atHour(19)).create()],
+    ['dailyDeadlineTrigger', () => withTz(ScriptApp.newTrigger('dailyDeadlineTrigger').timeBased().everyDays(1).atHour(20)).create()],
+    ['weeklyDeadlineTrigger', () => withTz(ScriptApp.newTrigger('weeklyDeadlineTrigger').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(10)).create()],
+    ['onEditTrigger', () => ScriptApp.newTrigger('onEditTrigger').forSpreadsheet(ss).onEdit().create()],
+    ['onChangeTrigger', () => ScriptApp.newTrigger('onChangeTrigger').forSpreadsheet(ss).onChange().create()]
+  ];
+  defs.forEach(item => {
+    try {
+      item[1]();
+      created.push(item[0]);
+    } catch (e) {
+      errors.push(item[0] + ': ' + String(e && e.message || e));
+    }
+  });
+  let verifiedCount = created.length;
+  try {
+    const active = ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction());
+    verifiedCount = defs.filter(item => active.indexOf(item[0]) >= 0).length;
+  } catch (e) {}
+  return {
+    ok: errors.length === 0 && verifiedCount === defs.length,
+    installed: verifiedCount,
+    attempted: defs.length,
+    errors: errors,
+    handlers: created,
+    tz: 'Europe/Moscow'
+  };
 }
 
 function setupTriggers() {

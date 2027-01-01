@@ -820,9 +820,10 @@ const Notifications = {
       errorsTotal: logs.filter(l => /Ошибка/i.test(l.status)).length
     };
 
-    let quotaLeft = null;
+    let quotaLeft = null, quotaError = '';
     if (role === 'DEV_ROOT') {
-      try { quotaLeft = MailApp.getRemainingDailyQuota(); } catch (e) { quotaLeft = null; }
+      try { quotaLeft = MailApp.getRemainingDailyQuota(); }
+      catch (e) { quotaLeft = null; quotaError = String(e && e.message || e); }
     }
 
     return {
@@ -843,6 +844,7 @@ const Notifications = {
       logs: logs,
       stats: stats,
       quotaLeft: quotaLeft,
+      quotaError: quotaError,
       triggers: role === 'DEV_ROOT' ? this.triggerHealth_() : null,
       settings: role === 'DEV_ROOT' ? this.loadSettings_() : null,
       defaultSettings: role === 'DEV_ROOT' ? DEFAULT_NOTIF_SETTINGS_ : null,

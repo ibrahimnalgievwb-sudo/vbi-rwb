@@ -71,6 +71,9 @@
   var memoryToken = '';
   var currentToken = '';
   var currentFrame = null;
+  var lastFrameSource = null;
+  var lastFrameOrigin = '';
+  var pendingCmds = [];
   var sessionChannel = '';
   var loadTimer = null;
   var lastStateTs = 0;
@@ -153,9 +156,7 @@
     showToast('Скопируйте адрес сайта из строки браузера');
   }
 
-  if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) {
-    actFull.hidden = true;
-  }
+  // На iOS без Fullscreen API кнопка переключает компактный полноэкранный режим портала.
 
   function storageGet(area, k) {
     try { return area.getItem(k); } catch (e) { return null; }
@@ -401,7 +402,7 @@
   function applyTheme(theme, notifyFrame) {
     var t = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', t);
-    themeMeta.setAttribute('content', t === 'dark' ? '#1A0E20' : '#FFFFFF');
+    themeMeta.setAttribute('content', t === 'dark' ? '#140A18' : '#FBFBFA');
     actTheme.textContent = t === 'light' ? 'Тёмная тема' : 'Светлая тема';
     lsSet(THEME_KEY, t);
     if (notifyFrame) sendCmd('theme', t);
@@ -532,6 +533,49 @@
     splash.classList.add('hide');
   }
 
+  function readSafeInsets() {
+    if (!document.body || !window.getComputedStyle) return '0,0,0,0';
+    var probe = document.createElement('div');
+    probe.className = 'safe-probe';
+    probe.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(probe);
+    var cs = window.getComputedStyle(probe);
+    var vals = [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map(function (v) {
+      var n = Math.round(parseFloat(v) || 0);
+      return n > 0 && n <= 200 ? n : 0;
+    });
+    document.body.removeChild(probe);
+    return vals.join(',');
+  }
+
+  function isFrameDescendant(src, rootWin) {
+    if (!src || !rootWin) return false;
+    if (src === rootWin) return true;
+    try {
+      if (src.parent === rootWin || (src.parent && src.parent.parent === rootWin)) return true;
+    } catch (e) {}
+    try {
+      if (rootWin.frames) {
+        for (var i = 0; i < rootWin.frames.length; i++) {
+          var ch = rootWin.frames[i];
+          if (ch === src) return true;
+          try {
+            if (ch.frames) {
+              for (var j = 0; j < ch.frames.length; j++) {
+                if (ch.frames[j] === src) return true;
+              }
+            }
+          } catch (e2) {}
+        }
+      }
+    } catch (e3) {}
+    try {
+      return src.top === window;
+    } catch (e4) {
+      return false;
+    }
+  }
+
   function unmountFrame() {
     clearLoadTimer();
     if (currentFrame) {
@@ -541,22 +585,56 @@
       if (currentFrame.parentNode) currentFrame.parentNode.removeChild(currentFrame);
       currentFrame = null;
     }
+    lastFrameSource = null;
+    lastFrameOrigin = '';
+    pendingCmds = [];
     sessionChannel = '';
     stage.classList.remove('has-frame');
     clearNode(stage);
   }
 
+  function postMsgToPortal(msg) {
+    var delivered = false;
+    if (lastFrameSource && lastFrameOrigin && TRUSTED_ORIGIN_RE.test(lastFrameOrigin)) {
+      try {
+        lastFrameSource.postMessage(msg, lastFrameOrigin);
+        delivered = true;
+      } catch (e) {}
+    }
+    if (!delivered && currentFrame && currentFrame.contentWindow) {
+      try {
+        currentFrame.contentWindow.postMessage(msg, GAS_ORIGIN);
+      } catch (e2) {}
+    }
+    return delivered;
+  }
+
+  function flushPendingCmds() {
+    if (!pendingCmds.length || !lastFrameSource) return;
+    var list = pendingCmds.slice();
+    pendingCmds = [];
+    for (var i = 0; i < list.length; i++) {
+      postMsgToPortal(list[i]);
+    }
+  }
+
   function sendCmd(action, value) {
-    if (!currentFrame || !currentFrame.contentWindow || !sessionChannel) return;
-    try {
-      var msg = {
-        type: 'RWB_CMD',
-        action: String(action || ''),
-        channel: sessionChannel
-      };
-      if (typeof value !== 'undefined') msg.value = value;
-      currentFrame.contentWindow.postMessage(msg, GAS_ORIGIN);
-    } catch (e) {}
+    if (!currentFrame || !sessionChannel) return;
+    var act = String(action || '');
+    var msg = {
+      type: 'RWB_CMD',
+      action: act,
+      channel: sessionChannel
+    };
+    if (typeof value !== 'undefined') msg.value = value;
+    var sent = postMsgToPortal(msg);
+    if (!sent) {
+      for (var i = pendingCmds.length - 1; i >= 0; i--) {
+        if (pendingCmds[i].action === act) pendingCmds.splice(i, 1);
+      }
+      pendingCmds.push(msg);
+      if (pendingCmds.length > 20) pendingCmds.shift();
+    }
   }
 
   function resolveAndHideToken() {
@@ -631,6 +709,11 @@
     if (!u.searchParams.has('theme')) {
       u.searchParams.set('theme', document.documentElement.getAttribute('data-theme') || 'light');
     }
+    var orig = String(window.location.origin || '');
+    if (/^(https:\/\/[a-z0-9-]+\.github\.io|http:\/\/localhost(?::\d+)?|http:\/\/127\.0\.0\.1(?::\d+)?)$/i.test(orig)) {
+      u.searchParams.set('host', orig);
+    }
+    u.searchParams.set('safe', readSafeInsets());
     u.searchParams.set('ch', ch);
     u.searchParams.set('token', token);
     return u.toString();
@@ -699,6 +782,7 @@
       hideSplash();
       setTimeout(function () {
         sendCmd('ping');
+        sendCmd('safearea', readSafeInsets());
         sendCmd('theme', document.documentElement.getAttribute('data-theme') || 'light');
       }, 450);
     };
@@ -908,10 +992,41 @@
 
   window.addEventListener('message', function (e) {
     if (!e || !e.origin || !TRUSTED_ORIGIN_RE.test(e.origin)) return;
-    if (!currentFrame || e.source !== currentFrame.contentWindow) return;
+    if (!currentFrame || !isFrameDescendant(e.source, currentFrame.contentWindow)) return;
     var d = e.data;
-    if (!d || typeof d !== 'object' || d.type !== 'RWB_STATE') return;
+    if (!d || typeof d !== 'object') return;
     if (!sessionChannel || d.channel !== sessionChannel) return;
+
+    if (d.type === 'RWB_OPEN_URL') {
+      var target = typeof d.url === 'string' ? d.url.trim() : '';
+      if (!/^https:\/\/([a-z0-9-]+\.)?(google\.com|googleusercontent\.com)\//i.test(target)) return;
+      var opened = null;
+      try {
+        opened = window.open(target, '_blank', 'noopener,noreferrer');
+      } catch (errOpen) {}
+      if (!opened) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(target).then(function () {
+            showToast('Браузер заблокировал вкладку — ссылка скопирована');
+          }).catch(function () {
+            showToast('Разрешите всплывающие окна в настройках браузера');
+          });
+        } else {
+          showToast('Разрешите всплывающие окна в настройках браузера');
+        }
+      }
+      return;
+    }
+
+    if (d.type !== 'RWB_STATE') return;
+
+    var firstLink = !lastFrameSource;
+    lastFrameSource = e.source;
+    lastFrameOrigin = e.origin;
+    if (firstLink) {
+      sendCmd('safearea', readSafeInsets());
+    }
+    flushPendingCmds();
 
     lastStateTs = Date.now();
     hideSplash();
@@ -1037,6 +1152,7 @@
   });
   document.getElementById('actRefresh').addEventListener('click', function () {
     setFabOpen(false);
+    showToast('Обновление данных…');
     sendCmd('refresh');
   });
   document.getElementById('actReload').addEventListener('click', function () {
@@ -1052,15 +1168,24 @@
     setFabOpen(false);
     var doc = document;
     var el = doc.documentElement;
-    try {
-      if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
-        if (el.requestFullscreen) el.requestFullscreen();
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-      } else {
-        if (doc.exitFullscreen) doc.exitFullscreen();
-        else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
-      }
-    } catch (e) {}
+    if (doc.fullscreenEnabled || doc.webkitFullscreenEnabled) {
+      try {
+        if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+          if (el.requestFullscreen) el.requestFullscreen();
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        } else {
+          if (doc.exitFullscreen) doc.exitFullscreen();
+          else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+        }
+      } catch (e) {}
+      return;
+    }
+    if (currentFrame) {
+      sendCmd('togglefull');
+      showToast(isStandalone() ? 'Режим полного экрана переключён' : 'Компактный режим. Для экрана без панели Safari добавьте на экран «Домой»');
+    } else if (isIosSafari() && !isStandalone()) {
+      openIosInstallModal();
+    }
   });
   if (actInstall) {
     actInstall.addEventListener('click', triggerInstall);
@@ -1097,7 +1222,18 @@
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') {
       checkForUpdates(false);
+      if (currentFrame && sessionChannel) sendCmd('safearea', readSafeInsets());
     }
+  });
+
+  function syncSafeAreaToFrame() {
+    if (currentFrame && sessionChannel) {
+      sendCmd('safearea', readSafeInsets());
+    }
+  }
+  window.addEventListener('resize', syncSafeAreaToFrame);
+  window.addEventListener('orientationchange', function () {
+    setTimeout(syncSafeAreaToFrame, 180);
   });
 
   if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {

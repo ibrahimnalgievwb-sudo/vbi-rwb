@@ -2,7 +2,7 @@
 html[data-theme="dark"] {
   --bg: #140A18;
   --stage-bg: #140A18;
-  --chrome-bg: #1A0E20;
+  --chrome-bg: #140A18;
   --panel: rgba(29, 15, 38, 0.96);
   --panel-edge: rgba(255, 255, 255, 0.14);
   --menu-bg: rgba(22, 11, 29, 0.96);
@@ -35,7 +35,7 @@ html[data-theme="dark"] {
 html[data-theme="light"] {
   --bg: #F5F2F8;
   --stage-bg: #F5F2F8;
-  --chrome-bg: #FFFFFF;
+  --chrome-bg: #FBFBFA;
   --panel: #FFFFFF;
   --panel-edge: rgba(42, 11, 49, 0.11);
   --menu-bg: #FFFFFF;
@@ -101,13 +101,21 @@ html[data-theme="light"] .stage {
     var(--stage-bg);
 }
 
-/* Когда загружено основное приложение — ровный непрозрачный фон без размытия и заход под вырез iOS исключён */
+/* Когда загружено основное приложение — фрейм идёт от края до края, а safe-area передаётся внутрь */
 .stage.has-frame {
   background: var(--chrome-bg);
-  padding-top: var(--safe-t);
-  padding-right: var(--safe-r);
-  padding-bottom: var(--safe-b);
-  padding-left: var(--safe-l);
+  padding: 0;
+}
+
+.safe-probe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+  padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
 }
 
 iframe {

@@ -244,14 +244,14 @@ weekly:cnt(CONFIG.SHEETS.WEEKLY),tokens:Math.max(0,cnt(CONFIG.SHEETS.TOKENS)-1),
 audit:cnt(CONFIG.SHEETS.AUDIT),notifLog:cnt(CONFIG.SHEETS.NOTIF_LOG),ctrEmails:cnt(CONFIG.SHEETS.CTR_EMAILS),
 vorAgg:cnt(CONFIG.SHEETS.VOR_AGG),uiDict:cnt(CONFIG.SHEETS.UI_DICT),notes:cnt(CONFIG.SHEETS.NOTES),
 deviations:cnt(CONFIG.SHEETS.DEV),photos:cnt(CONFIG.SHEETS.PHOTO_IDX)};
-let quotaLeft=null;try{quotaLeft=MailApp.getRemainingDailyQuota()}catch(e){}
+let quotaLeft=null,quotaError='';try{quotaLeft=MailApp.getRemainingDailyQuota()}catch(e){quotaError=String(e&&e.message||e)}
 let eco=null;try{eco=Notifications.ecosystem(a,{nocache:false})}catch(e){}
 let usersCount=0,activeUsersCount=0;try{const ul=(Auth.list().users||[]);usersCount=ul.length;activeUsersCount=ul.filter(u=>u.status==='Активен').length}catch(e){}
 let formsCount=0;try{formsCount=(Forms.list().forms||[]).length}catch(e){}
 let ssUrl='';try{ssUrl=ss.getUrl()||''}catch(e){}
 return{appVersion:APP_VERSION,dataVer:dataVer_(),authVer:authVer_(),syncVersion:dataVer_()+'.'+authVer_(),
-tz:CONFIG.TZ,mskDate:msk.dateStr,mskTime:msk.hhmm,mskFull:msk.dateStr+' '+msk.hhmmss,
-quotaLeft:quotaLeft,triggers:tr,sheets:sheets,notifStats:eco?eco.stats:null,notifSettings:eco?eco.settings:null,
+tz:CONFIG.TZ,mskDate:msk.dateStr,mskTime:msk.hhmm,mskFull:msk.dateStr+' '+(msk.timeStr||msk.hhmm),
+quotaLeft:quotaLeft,quotaError:quotaError,triggers:tr,sheets:sheets,notifStats:eco?eco.stats:null,notifSettings:eco?eco.settings:null,
 usersCount:usersCount,activeUsersCount:activeUsersCount,formsCount:formsCount,spreadsheetUrl:ssUrl}}
 const WRITE_ACTIONS=['saveConclusion','submitDailyReport','uploadReportPhoto','updateReportRow','updateRegistryItem',
 'updateFinanceItem','finOpSave','finOpStatus','saveNote','saveUi','finOpDelete','initCalculations','saveVor','fixWeek','submitWeeklyReport','updateWeeklyReport','adminCreateUser',
@@ -350,13 +350,19 @@ case 'indexDrive':devOnly_(a);data=Drive.indexLinks();break;
 case 'indexPhotos':devOnly_(a);data=Drive.indexPhotos();break;
 case 'adminSystemStatus':devOnly_(a);data=systemStatus_(a);break;
 case 'adminFlushCache':devOnly_(a);bumpData_();bumpAuth_();cDel_('ui_dict');cDel_('notes_raw');cDel_('vor_totals');{let vorSh=0,vorErr='';try{vorSh=VOR.rebuildTotals(a).sheets||0}catch(e){vorErr=String(e&&e.message||e)}try{Audit.log(a,'Кэш и ВОР','SYSTEM','сброс','','Агрегаты ВОР: '+vorSh+(vorErr?' (ошибка: '+vorErr+')':''))}catch(e){}data={success:true,flushed:true,vorSheets:vorSh,vorError:vorErr,syncVersion:dataVer_()+'.'+authVer_()}}break;
-case 'adminInstallTriggers':devOnly_(a);{const tr=installManagedTriggersQuiet_();try{Audit.log(a,'Триггеры МСК','SYSTEM','установка','',String(tr.installed))}catch(e){}data={success:true,installed:tr.installed,handlers:tr.handlers,triggers:Notifications.triggerHealth_(),ecosystem:Notifications.ecosystem(a,{nocache:true})}}break;
+case 'adminInstallTriggers':devOnly_(a);{const tr=installManagedTriggersQuiet_(),th=Notifications.triggerHealth_(),eco=Notifications.ecosystem(a,{nocache:true});try{Audit.log(a,'Триггеры МСК','SYSTEM','установка','',String(th.totalManaged)+'/7'+(tr.errors&&tr.errors.length?' ('+tr.errors.slice(0,2).join('; ')+')':''))}catch(e){}data={success:true,ok:!!(tr.ok&&th.totalManaged===7),installed:th.totalManaged,attempted:tr.attempted||7,errors:tr.errors||[],handlers:tr.handlers,triggers:th,ecosystem:eco}}break;
 case 'adminSelfTest':devOnly_(a);data=selfTest_(a);break;
 default:throw new Error('Неизвестное действие API: '+action)}
 return ok_(data)}catch(e){return fail_(e.message||e)}}
 function doGet(e){
 const token=e&&e.parameter&&e.parameter.token?String(e.parameter.token).trim():'',
 tab=e&&e.parameter&&e.parameter.tab?String(e.parameter.tab).trim():'',
+rawHost=e&&e.parameter&&e.parameter.host?String(e.parameter.host).trim():'',
+rawCh=e&&e.parameter&&e.parameter.ch?String(e.parameter.ch).trim():'',
+rawSafe=e&&e.parameter&&e.parameter.safe?String(e.parameter.safe).trim():'',
+wrapHost=/^(https:\/\/[a-z0-9-]+\.github\.io|http:\/\/localhost(?::\d+)?|http:\/\/127\.0\.0\.1(?::\d+)?)$/i.test(rawHost)?rawHost:'',
+wrapCh=/^[a-f0-9]{16,64}$/i.test(rawCh)?rawCh:'',
+wrapSafe=/^\d{1,3}(?:,\d{1,3}){3}$/.test(rawSafe)?rawSafe:'',
 denied=m=>HtmlService.createHtmlOutput(deniedHtml_(m)).setTitle('Доступ ограничен — ВБИ')
 .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 try{
@@ -370,6 +376,9 @@ catch(err){initial={user:userObject_(a),summary:{rows:[],totals:{}},
 report:{cards:[],archiveCards:[],availableDates:[],weekly:[]},
 finance:{visible:false,blocks:[]},vorBooks:[],portfolioAllowed:false,bootError:String(err&&err.message)}}
 initial.initialTab=tab||'summary';
+initial.wrapHost=wrapHost;
+initial.wrapCh=wrapCh;
+initial.wrapSafe=wrapSafe;
 const t=HtmlService.createTemplateFromFile('Index');
 t.INITIAL_DATA_JSON=JSON.stringify(initial).replace(/</g,'\\u003c').replace(/>/g,'\\u003e')
 .replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
@@ -776,6 +785,12 @@ try{
 }
 const purgeSafe=Notifications.purgeLogs.toString().indexOf('days_(d, cut) > 0')>=0&&Purge.logs.toString().indexOf('days_(dd,cut)>0')>=0;
 return nonDevSys&&!!st&&st.appVersion===APP_VERSION&&all7&&hasSheets&&digDisOk&&purgeSafe});
+add('99 systemStatus_ формирует корректное mskFull без undefined и поле quotaError',()=>{
+const st=systemStatus_(A('DEV_ROOT')),eco=Notifications.ecosystem(A('DEV_ROOT'));
+return /^\d{2}\.\d{2}\.\d{4}\s\d{2}:\d{2}(:\d{2})?$/.test(String(st.mskFull||''))&&String(st.mskFull).indexOf('undefined')<0&&typeof st.quotaError==='string'&&typeof eco.quotaError==='string'});
+add('100 doGet прокидывает валидированные wrapHost/wrapCh/wrapSafe, adminInstallTriggers возвращает статус и errors',()=>{
+const dg=doGet.toString(),ad=apiDispatch.toString();
+return dg.indexOf('initial.wrapHost=wrapHost')>=0&&dg.indexOf('initial.wrapCh=wrapCh')>=0&&dg.indexOf('initial.wrapSafe=wrapSafe')>=0&&ad.indexOf("case 'adminInstallTriggers'")>=0&&ad.indexOf('errors:tr.errors')>=0});
 const passed=cases.filter(c=>c.ok).length,
 report={time:now_(),total:cases.length,passed:passed,failed:cases.length-passed,cases:cases};
 try{const sh=DAL.sheet(CONFIG.SHEETS.TEST,['Проверка','Результат','Детали','Время']);sh.clear();

@@ -929,6 +929,14 @@ a{color:#111!important;text-decoration:none!important}
   .eco-kpis,.dh-sheets,.mobgrid,.ux-grid{grid-template-columns:1fr}
   .mast-r #bDaily{font-size:12px;padding:7px 8px}
 }
+/* v99.6 Modal z-index hierarchy: child/alert/confirm dialogs always render above hub & parent modals */
+#mDevHub{z-index:115}
+#mNotifHub{z-index:125}
+#mNoteEdit,#mUiEditor,#mTest,#mKeys{z-index:135}
+#mCtrEmail{z-index:140}
+#mRule,#mNoPhoto,#mRepeat{z-index:150}
+#mAlert{z-index:165}
+#mConfirm{z-index:175}
 @media print{.mic-btn,.scrim{display:none!important}.entry,.fcard,.vcard,.pf-group{content-visibility:visible!important}}
 </style></head>
 <body class="zebra pin nogrid nograin">
@@ -1859,7 +1867,7 @@ var ctrNames=uniq((S.contractors||[]).filter(function(c){return !c.archive}).map
 if(role==='CONTRACTOR'){var own=(S.user.scope||S.user.label||'');sel.style.display='none';fx.style.display='block';fx.textContent=own;sel.innerHTML='<option value="'+esc(own)+'" selected>'+esc(own)+'</option>';if(bTest)bTest.style.display='none';loadCtrEmailFields_(own)}
 else{sel.style.display='';fx.style.display='none';var chosen=optCtr||(sel.value&&ctrNames.indexOf(sel.value)>=0?sel.value:(ctrNames[0]||''));sel.innerHTML=ctrNames.map(function(n){return '<option value="'+esc(n)+'"'+(n===chosen?' selected':'')+'>'+esc(n)+'</option>'}).join('');if(bTest)bTest.style.display='';loadCtrEmailFields_(chosen)}
 $('mCtrEmail').classList.add('on');
-if(S.mode==='live'){ensureEco_(true).then(function(){if($('mCtrEmail').classList.contains('on'))loadCtrEmailFields_(role==='CONTRACTOR'?(S.user.scope||S.user.label):($('ceCtrSel').value||optCtr||ctrNames[0]||''))}).catch(function(){})}
+if(S.mode==='live'){ensureEco_(true).then(function(){if($('mCtrEmail').classList.contains('on'))loadCtrEmailFields_(role==='CONTRACTOR'?(S.user.scope||S.user.label):($('ceCtrSel').value||optCtr||ctrNames[0]||''))}).catch(function(e){if($('mCtrEmail').classList.contains('on'))toast('Не удалось загрузить настройки Email: '+((e&&e.message)||e),'err')})}
 setTimeout(function(){var inp=$('ceEmails');if(inp)inp.focus()},60)}
 function saveCtrEmail_(btn){var role=S.user&&S.user.role,ctr=role==='CONTRACTOR'?(S.user.scope||S.user.label):($('ceCtrSel').value||'').trim();
 if(!ctr){toast('Выберите подрядчика','err');return}
@@ -1879,7 +1887,7 @@ function openNotifHub_(optTab){if(!S.user)return;if(optTab)S.nh.tab=optTab;
 if(!S.ecosystem)buildDemoEco_();
 if(S.nh.tab==='control'&&!isDev())S.nh.tab='progress';
 $('mNotifHub').classList.add('on');renderNotifHub_();
-if(S.mode==='live'){ensureEco_(true).then(function(){if($('mNotifHub').classList.contains('on'))renderNotifHub_()}).catch(function(){})}}
+if(S.mode==='live'){ensureEco_(true).then(function(){if($('mNotifHub').classList.contains('on'))renderNotifHub_()}).catch(function(e){if($('mNotifHub').classList.contains('on'))toast('Не удалось обновить данные уведомлений: '+((e&&e.message)||e),'err')})}}
 function nhBadgeDaily_(st,done,total){if(st==='done')return '<span class="mk ok">Сдан ('+done+'/'+total+')</span>';if(st==='partial')return '<span class="mk warn">Частично ('+done+'/'+total+')</span>';if(st==='partial_missed')return '<span class="mk bad">Неполный после 20:00</span>';if(st==='missed')return '<span class="mk bad">Просрочен (после 20:00)</span>';if(st==='no_contracts')return '<span class="mk mute">Нет активных ДС</span>';return '<span class="mk warn">Ожидается до 20:00</span>'}
 function nhBadgeWeekly_(st){if(st==='done')return '<span class="mk ok">Сдан в срок</span>';if(st==='done_late')return '<span class="mk warn">Сдан после 10:30</span>';if(st==='pending')return '<span class="mk warn">Ожидается до 10:30</span>';return '<span class="mk bad">Не сдан (Пн 10:30)</span>'}
 function nhStripHtml_(arr){if(!arr||!arr.length)return '<span class="sub">—</span>';return '<span class="eco-strip" title="Последние 14 дней">'+arr.map(function(d){var cls=d.status==='ok'?'ok':(d.status==='partial'?'partial':(d.status==='miss'?'miss':''));return '<i class="'+cls+'" title="'+esc(d.date)+': '+d.done+'/'+d.total+'"></i>'}).join('')+'</span>'}
@@ -1981,11 +1989,11 @@ var lines=[hdr.map(csvQ_).join(';')].concat(logs.map(function(l){return[l.at,l.k
 var blob=new Blob(['\uFEFF'+lines.join(NL)],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
 a.href=URL.createObjectURL(blob);a.download='karta_uvedomleniy_'+(TODAY||'log')+'.csv';a.click();toast('Карта уведомлений выгружена в CSV','ok')}
 /* ══════════ Единая панель контроля разработчика (#mDevHub) ══════════ */
-function dhRefresh_(force){if(!realIsDev_())return Promise.resolve(null);
-S.dh.loading=true;
-var p1=call('adminSystemStatus',{nocache:!!force}).then(function(r){if(r){S.dh.status=r;if(r.notifStats&&S.ecosystem)S.ecosystem.stats=r.notifStats;if(r.triggers&&S.ecosystem)S.ecosystem.triggers=r.triggers;syncNotifIndicators_()}}).catch(function(){});
-var p2=ensureEco_(!!force).catch(function(){});
-return Promise.all([p1,p2]).then(function(){S.dh.loading=false;if($('mDevHub')&&$('mDevHub').classList.contains('on'))renderDevHub_();return S.dh.status})}
+function dhRefresh_(force){if(!realIsDev_())return Promise.resolve({ok:false,err:'Нет доступа'});
+S.dh.loading=true;var errs=[];
+var p1=call('adminSystemStatus',{nocache:!!force}).then(function(r){if(r){S.dh.status=r;if(r.notifStats&&S.ecosystem)S.ecosystem.stats=r.notifStats;if(r.triggers&&S.ecosystem)S.ecosystem.triggers=r.triggers;syncNotifIndicators_()}}).catch(function(e){errs.push('статус: '+((e&&e.message)||e))});
+var p2=ensureEco_(!!force).catch(function(e){errs.push('уведомления: '+((e&&e.message)||e))});
+return Promise.all([p1,p2]).then(function(){S.dh.loading=false;if($('mDevHub')&&$('mDevHub').classList.contains('on'))renderDevHub_();if(errs.length&&S.mode==='live')throw new Error(errs.join('; '));return S.dh.status})}
 function openDevHub_(optTab){if(!realIsDev_()){if($('mDevHub'))$('mDevHub').classList.remove('on');toast('Панель разработчика доступна только для DEV_ROOT','err');return}
 if(optTab)S.dh.tab=optTab;
 if(!S.ecosystem)buildDemoEco_();
@@ -1998,7 +2006,7 @@ var sSet=(sys.notifSettings||eco.settings)||{dailyEnabled:true,weeklyEnabled:tru
 var trigCount=tr.totalManaged!=null?tr.totalManaged:0,quota=sys.quotaLeft!=null?sys.quotaLeft:eco.quotaLeft;
 var ssUrl=safeUrlRaw(sys.spreadsheetUrl||(S.user&&S.user.spreadsheetUrl)||'');
 var ssLnk=$('dhSheetLink');if(ssLnk){ssLnk.style.display=ssUrl?'':'none';if(ssUrl)ssLnk.href=ssUrl}
-if($('dhSub'))$('dhSub').textContent='Москва (Europe/Moscow): '+(sys.mskFull||((sch.mskDate||TODAY)+' '+(sch.mskTime||'')))+' · клиент: v'+((window.__RWB_REL&&window.__RWB_REL.v)||'99.5')+((window.__RWB_REL&&window.__RWB_REL.b&&window.__RWB_REL.b!=='dev')?'@'+window.__RWB_REL.b:'')+' · данные: '+(sys.syncVersion||'—')+(S.preview?' · активен предпросмотр роли':'');
+if($('dhSub'))$('dhSub').textContent='Москва (Europe/Moscow): '+(sys.mskFull||((sch.mskDate||TODAY)+' '+(sch.mskTime||'')))+' · клиент: v'+((window.__RWB_REL&&window.__RWB_REL.v)||'99.6')+((window.__RWB_REL&&window.__RWB_REL.b&&window.__RWB_REL.b!=='dev')?'@'+window.__RWB_REL.b:'')+' · данные: '+(sys.syncVersion||'—')+(S.preview?' · активен предпросмотр роли':'');
 $('dhKpis').innerHTML=[
  ['Триггеры МСК',trigCount+' / 7',trigCount===7?'Все 7 обработчиков активны':'Требуется проверка / установка',trigCount===7?'t3':'t2'],
  ['Квота MailApp',quota!=null?(quota+' / сут.'):'—','Писем отправлено сегодня: '+(st.sentToday||0),'t1'],
@@ -3129,7 +3137,7 @@ var late=$('fSched').value==='late';
 return{date:v('fDate'),ctr:v('fCtr'),obj:v('fCity'),work:v('fWork'),ds:v('fDs'),loc:v('fLoc'),people:v('fPeople'),crew:v('fCrew'),eq:v('fEq'),vol:v('fVol'),unit:v('fUnit'),desc:v('fDesc'),
 sched:late?(v('fReason')||'отставание'):'в графике',reason:late?v('fReason'):'',plan:late?v('fPlan'):'',issues:v('fIssues'),issuesPlan:v('fIssuesPlan'),corr:v('fCorr'),photos:dPick?dPick.ready().length:0}}
 function repeatOf(p){return histAll().filter(function(c){return c.ctr===p.ctr&&c.date!==p.date&&c.desc&&c.desc.trim()===p.desc.trim()&&String(c.vol)===String(p.vol)})[0]||null}
-function markInvalid(id,msg){var e=$(id);if(!e)return;e.classList.add('invalid');
+function markInvalid(id,msg){var e=$(id);if(!e||!e.parentNode)return;e.classList.add('invalid');
 var box=e.parentNode.querySelector('.err');if(!box){box=document.createElement('div');box.className='err';e.parentNode.appendChild(box)}box.textContent=msg;
 e.focus();e.scrollIntoView({block:'center',behavior:'smooth'})}
 var dailyRid='',dailySig='';
@@ -3448,12 +3456,12 @@ var scNow=settCalc_(r.sum,r.pct,finCalcObj_(r),r.finedFactNum||0,r.finedCalcNum|
 var paid=scNow.paid,closed=scNow.closed,bal=r2(closed-paid-(r.finedFactNum||0)),proj=r2(bal+scNow.pendingId+scNow.materials);
 function side(v){return (v<0?'долг подрядчика ':'к оплате ')+rub2(Math.abs(v))}
 var st='width:100%;min-height:44px;margin:4px 0;padding:8px;font:inherit;font-size:15px';
-m.innerHTML='<div class="modal" style="max-width:680px;max-height:90vh;overflow:auto;padding:20px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h3 style="margin:0">'+esc(r.ctr)+'</h3><p style="margin:4px 0 10px">'+esc(r.obj+', '+r.work)+'</p></div>'+(edit?'<button type="button" class="btn sm" id="opToKs">КС-2 / КС-3</button>':'')+'</div>'+
+m.innerHTML='<div class="modal" style="max-width:680px;max-height:90vh;overflow:auto;padding:20px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0;flex:1"><h3 style="margin:0">'+esc(r.ctr)+'</h3><p style="margin:4px 0 10px">'+esc(r.obj+', '+r.work)+'</p></div><div style="display:flex;gap:6px;align-items:center;flex-shrink:0">'+(edit?'<button type="button" class="btn sm" id="opToKs">КС-2 / КС-3</button>':'')+'<button type="button" class="btn sm ico" id="opCloseTop" aria-label="Закрыть">✕</button></div></div>'+
 '<div class="opk">'+[['Получено',rub2(paid)],['Закрыто КС-2',rub2(closed)],['Остаток аванса',rub2(scNow.advanceRemain)],['Сальдо',side(bal)],['Прогноз (ИД+мат.)',side(proj)]].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+
 '<div style="font-size:11px;color:var(--fa);margin:-4px 0 10px;line-height:1.4">Формула: Получено ('+rub2(scNow.advanceTotal)+' аванс + '+rub2(scNow.ks3Paid)+' оплаты) − Закрыто ('+rub2(closed)+')'+(r.finedFactNum?' + Штраф ('+rub2(r.finedFactNum)+')':'')+' = <b>'+side(bal)+'</b> · Операции со статусом «Черновик» не учитываются.</div>'+
 (r.ops.length?r.ops.map(function(o){var curSt=o.status||'Оплачен';return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid rgba(128,128,128,.28)"><div style="flex:1;min-width:160px">'+esc(o.type)+(o.date?', '+esc(o.date):'')+(curSt==='Черновик'?' <span class="mk mute">не в расчёте</span>':'')+(o.note?'<br><small>'+esc(o.note)+'</small>':'')+'</div>'+(edit?'<select data-st="'+esc(o.id)+'" aria-label="Статус операции" style="min-height:32px;font-size:12px">'+OP_STATUS_LIST.map(function(sv){return '<option'+(sv===curSt?' selected':'')+'>'+sv+'</option>'}).join('')+'</select>':'<span class="mk mute">'+esc(curSt)+'</span>')+'<b>'+rub2(o.amount)+'</b>'+(edit?'<button type="button" class="btn sm" data-edit="'+esc(o.id)+'" aria-label="Изменить">✎</button><button type="button" class="btn sm" data-del="'+esc(o.id)+'" aria-label="Удалить">✕</button>':'')+'</div>'}).join(''):'<p>Операций в журнале нет — сейчас используются данные из листа «Расчеты».'+(edit?' Вы можете добавить операцию ниже или открыть полный редактор «КС-2 / КС-3».':'')+'</p>')+
 (edit?'<h4 id="opH" style="margin-top:14px">Новая операция</h4><select id="opT" style="'+st+'">'+['Аванс','Оплата','Закрытие КС-2','ИД на проверке','Материалы'].map(function(t){return '<option>'+t+'</option>'}).join('')+'</select><select id="opS" style="'+st+'">'+OP_STATUS_LIST.map(function(sv){return '<option'+(sv==='Оплачен'?' selected':'')+'>'+sv+'</option>'}).join('')+'</select><input id="opA" inputmode="decimal" placeholder="Сумма, ₽ (0 допустимо для Закрытие КС-2)" style="'+st+'"><label style="display:flex;gap:8px;align-items:center;font-size:12px;margin:4px 0"><input type="checkbox" id="opAdj"> Корректировка (разрешить отрицательную сумму)</label><small id="opP" aria-live="polite"></small><input id="opD" placeholder="Дата ДД.ММ.ГГГГ" value="'+TODAY+'" style="'+st+'"><input id="opN" placeholder="Примечание" style="'+st+'"><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn pri" id="opSave">Добавить</button><button type="button" class="btn" id="opClose">Закрыть</button></div>':'<button type="button" class="btn" id="opClose">Закрыть</button>')+'</div>';
-m.classList.add('on');$('opClose').onclick=function(){m.classList.remove('on')};
+m.classList.add('on');$('opClose').onclick=function(){m.classList.remove('on')};if($('opCloseTop'))$('opCloseTop').onclick=function(){m.classList.remove('on')};
 if($('opToKs'))$('opToKs').onclick=function(){m.classList.remove('on');openKs(id)};
 function done(msg){opsApply_(r);mark('finance','summary');paint();openOps(id);toast(msg,'ok')}
 if(!edit)return;
@@ -4028,7 +4036,7 @@ var pp=isLb&&S.lb?S.lb.list[S.lb.i]:pfRowsNow()[S.pf.i];if(!pp)break;
 var rec2=PHC[pp.id||pp.src||''],st2=isLb?$('lbstate'):$('showstate'),sg2=(isLb?$('lbimg'):$('showimg')).parentNode;
 say(st2,ic('info')+'<div class="box"><b>Диагностика кадра</b><br>'+esc(['ID: '+(pp.id||'нет'),'realId: '+realId(pp.id),'Режим: '+S.mode,'Кэш: '+((rec2&&rec2.state)||'нет'),'Ошибка: '+((rec2&&rec2.err)||'—'),'Сцена: '+Math.round(sg2.getBoundingClientRect().width)+'×'+Math.round(sg2.getBoundingClientRect().height)].join(' | '))+'</div><div class="row"><button class="btn sm" data-act="phretry">Повторить</button>'+(dUrl(pp)?'<a class="btn sm" href="'+esc(dUrl(pp))+'" target="_blank" rel="noopener">Оригинал</a>':'')+'</div>');break;
 case 'daily':openDaily();break;
-case 'close':$(d.m).classList.remove('on');break;
+case 'close':if(d.m==='mConfirm')cfmFn=null;$(d.m).classList.remove('on');break;
 case 'jrcsv':jrExportCsv();break;
 case 'jrmissing':jrCopyMissing();break;
 case 'cleardraft':lsS(draftKey_(),'');DF.forEach(function(id){var x=$(id);if(x&&id!=='fDate')x.value=''});if(dPick)dPick.clear();$('dailyStatus').textContent='Черновик очищен.';$('fraudBox').innerHTML='';break;
@@ -4200,7 +4208,7 @@ case 'newctr':go('admin');setTimeout(function(){var n2=$('ncName');if(n2){n2.foc
 case 'cfmgo':if($('cfmGo').dataset.typed==='1'&&$('cfmType').value.trim().toUpperCase()!=='УДАЛИТЬ'){toast('Введите слово УДАЛИТЬ','err');break}$('mConfirm').classList.remove('on');var cf=cfmFn;cfmFn=null;if(cf)cf();break;
 case 'ctremail':openCtrEmail_(d.ctr||'');break;
 case 'savectremail':saveCtrEmail_(el);break;
-case 'devhub':openDevHub_(d.tab||'');break;
+case 'devhub':if($('mMobMenu'))$('mMobMenu').classList.remove('on');openDevHub_(d.tab||'');break;
 case 'dhtab':S.dh.tab=d.v||'monitor';renderDevHub_();break;
 case 'dhrefresh':press(el,true,'Обновление…');dhRefresh_(true).then(function(){press(el,false);toast('Мониторинг обновлён','ok')}).catch(function(e2){press(el,false);fail(e2)});break;
 case 'dhsavenotif':if(!isDev()){toast('Доступ только для DEV_ROOT','err');break}
@@ -4210,13 +4218,14 @@ case 'dhopenmap':$('mDevHub').classList.remove('on');S.nh.ms='all';openNotifHub_
 case 'dhopenmaperr':$('mDevHub').classList.remove('on');S.nh.ms='err';openNotifHub_('map');break;
 case 'dhopenprog':$('mDevHub').classList.remove('on');S.nh.pf='noemail';openNotifHub_('progress');break;
 case 'dhstartpv':if(!realIsDev_()){toast('Только для DEV_ROOT','err');break}
+if($('mDevHub'))$('mDevHub').classList.remove('on');
 startRolePreview_($('dhPvRoleSel')?$('dhPvRoleSel').value:'CONTRACTOR',$('dhPvCtrSel')?$('dhPvCtrSel').value:'');break;
 case 'dhuieditor':$('mDevHub').classList.remove('on');if(window.__RWB_UI_API)window.__RWB_UI_API.open();break;
 case 'dhgoadmin':$('mDevHub').classList.remove('on');go('admin');break;
 case 'dhnewds':$('mDevHub').classList.remove('on');openNewDs();break;
 case 'dhdsopen':$('mDevHub').classList.remove('on');go('admin');setTimeout(dsOpen,120);break;
 case 'dhselftest':$('mDevHub').classList.remove('on');selfTest();break;
-case 'notifhub':openNotifHub_(d.tab||'');break;
+case 'notifhub':if($('mCtrEmail'))$('mCtrEmail').classList.remove('on');openNotifHub_(d.tab||'');break;
 case 'nhrefresh':press(el,true,'Обновление…');ensureEco_(true).then(function(){press(el,false);renderNotifHub_();if($('mDevHub').classList.contains('on'))renderDevHub_();toast('Статус уведомлений обновлён','ok')}).catch(function(e2){press(el,false);fail(e2)});break;
 case 'nhpurgelog':if(!isDev()){toast('Только для DEV_ROOT','err');break}
 confirmDo('Очистить журнал отправленных уведомлений?','Все строки истории отправки из листа «Карта_уведомлений» будут удалены.',true,function(){
@@ -4287,7 +4296,7 @@ if(ix>=0){e.preventDefault();var nx=inputs[ix+(e.key==='ArrowUp'?-1:1)];if(nx){n
 if(e.key==='Escape'){if(S.tour){tourEnd(false);return}if(lbOn){lbClose();return}if(shOn){pfClose();return}
 if($('dr').classList.contains('on')){closeDr();return}
 if(document.body.classList.contains('full')){document.body.classList.remove('full');if(S.vor)vorDraw();return}
-document.querySelectorAll('.scrim.on').forEach(function(m){if(m.id==='mAlert'||m.id==='mNoPhoto'||m.id==='mRepeat')return;m.classList.remove('on')});return}
+var openScrims=Array.prototype.slice.call(document.querySelectorAll('.scrim.on'));if(openScrims.length){var topM=openScrims[0],topZ=-1;openScrims.forEach(function(m){var z=parseInt((window.getComputedStyle?getComputedStyle(m).zIndex:0)||0,10)||0;if(z>=topZ){topZ=z;topM=m}});if(topM.id!=='mAlert'&&topM.id!=='mNoPhoto'&&topM.id!=='mRepeat'){if(topM.id==='mConfirm')cfmFn=null;topM.classList.remove('on')}}return}
 if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||''))return;
 if(e.key==='Enter'&&e.target.closest&&e.target.closest('.frame[data-act="pfopen"]')){e.preventDefault();pfOpen(+(e.target.closest('.frame').dataset.i||0));return}
 if(e.key==='/'){var s2=document.querySelector('#p-'+S.tab+' .find input');if(s2){e.preventDefault();s2.focus();s2.select()}return}
@@ -4374,7 +4383,7 @@ document.body.appendChild(d)},4500);
   if(!channel&&typeof google!=='undefined'&&google.script&&google.script.url){
     try{google.script.url.getLocation(function(loc){if(loc&&loc.parameter&&loc.parameter.ch)channel=String(loc.parameter.ch).slice(0,64);if(loc&&loc.parameter&&loc.parameter.contract&&window.S&&S.contractors){var target=S.contractors.filter(function(c){return c.contractId===loc.parameter.contract})[0];if(target&&typeof openDr==='function'&&allowed().indexOf('summary')>=0){go('summary')}}postState()})}catch(e){}
   }
-  var CLIENT_RELEASE='99.5',CLIENT_BUILD='dev';
+  var CLIENT_RELEASE='99.6',CLIENT_BUILD='dev';
   window.__RWB_REL={v:CLIENT_RELEASE,b:CLIENT_BUILD};
   var _kbdOpen=false,_lastOv=false,_lastKbd=false;
   function isOverlayOpen_(){try{return !!document.querySelector('.scrim.on,.dr.on,.lb.on,.show.on,.pal.on,.tour.on')}catch(e){return false}}
@@ -4495,6 +4504,6 @@ window.addEventListener('load',function(){setTimeout(function(){if(Object.keys(m
 .ui-editing button,.ui-editing th,.ui-editing label,.ui-editing .mtitle,.ui-editing .htitle,.ui-editing .cardhead .t{outline:1px dashed #a3167f;cursor:crosshair!important}
 #uiBar{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:80;display:flex;gap:6px}#uiBar .btn{box-shadow:0 4px 14px rgba(0,0,0,.22);border-radius:99px;min-height:30px;padding:4px 11px;font-size:11px;opacity:.92}
 body.overlay-open #uiBar{display:none!important}
-@media(max-width:768px){#uiBar{display:none!important}}</style>
+@media(max-width:768px){#uiBar{display:none!important}body.ui-editing:not(.overlay-open) #uiBar{display:flex!important;bottom:calc(68px + env(safe-area-inset-bottom))}}</style>
 </body>
 </html>  

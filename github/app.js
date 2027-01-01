@@ -896,6 +896,12 @@
     if (d.theme === 'light' || d.theme === 'dark') {
       applyTheme(d.theme, false);
     }
+
+    var hideFab = !!(d.overlayOpen || d.kbdOpen);
+    fabWrap.classList.toggle('hide-for-overlay', hideFab);
+    if (hideFab && fabMenu.classList.contains('open')) {
+      setFabOpen(false);
+    }
   });
 
   fabToggle.addEventListener('click', function (e) {

@@ -245,6 +245,13 @@ iframe {
 
 .fab-wrap.on {
   display: flex;
+  transition: opacity 0.16s var(--ease), transform 0.16s var(--ease);
+}
+
+.fab-wrap.hide-for-overlay {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: scale(0.84) translateY(8px);
 }
 
 .fab-menu {
